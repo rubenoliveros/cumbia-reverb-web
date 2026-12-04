@@ -72,7 +72,7 @@ export const bandData = {
   members: [
     { id: "celta", name: "Celta", role: "Voz", country: "Colombia", flag: "🇨🇴", image: "/images/members/celta.jpg", bio: LOREM },
     { id: "miguel", name: "Miguel", role: "Guitarra", country: "Colombia", flag: "🇨🇴", image: "/images/members/miguel.jpg", bio: LOREM },
-    { id: "matias", name: "Matias", role: "Bajo", country: "Argentina", flag: "🇦🇷", image: "/images/members/matias.jpg", bio: LOREM },
-    { id: "ruben", name: "Ruben", role: "Batería", country: "Venezuela", flag: "🇻🇪", image: "/images/members/ruben.jpg", bio: LOREM }
+    { id: "matias", name: "Matías", role: "Bajo", country: "Argentina", flag: "🇦🇷", image: "/images/members/matias.jpg", bio: LOREM },
+    { id: "ruben", name: "Rubén", role: "Batería", country: "Venezuela", flag: "🇻🇪", image: "/images/members/ruben.jpg", bio: LOREM }
   ]
 };

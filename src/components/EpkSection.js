@@ -47,13 +47,13 @@ export function renderEpkSection() {
               </div>
 
               <div class="musician-pod" style="border-color: var(--color-rayo);">
-                <div class="pod-name">🥁 Ruben</div>
+                <div class="pod-name">🥁 Rubén</div>
                 <div class="pod-role">Batería & Timbales</div>
                 <div class="pod-req">${riderData.stagePositions[0].requirements}</div>
               </div>
 
               <div class="musician-pod">
-                <div class="pod-name">🎸 Matias</div>
+                <div class="pod-name">🎸 Matías</div>
                 <div class="pod-role">Bajo Eléctrico</div>
                 <div class="pod-req">${riderData.stagePositions[2].requirements}</div>
               </div>

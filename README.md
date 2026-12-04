@@ -16,8 +16,8 @@ Sitio web oficial de **Cumbia Reverb**, banda de canciones originales radicada e
 
 - 🇨🇴 **Celta** — Voz
 - 🇨🇴 **Miguel** — Guitarra
-- 🇦🇷 **Matias** — Bajo
-- 🇻🇪 **Ruben** — Batería
+- 🇦🇷 **Matías** — Bajo
+- 🇻🇪 **Rubén** — Batería
 
 ---
 
