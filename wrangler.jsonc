@@ -7,5 +7,6 @@
   },
   // Sin código de servidor: solo archivos estáticos. Los headers de seguridad están en public/_headers.
   "workers_dev": true,
-  "preview_urls": true
+  "preview_urls": true,
+  "previews": {}
 }
