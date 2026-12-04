@@ -1,9 +1,9 @@
 // src/data/tourData.js
 // Fechas de conciertos de Cumbia Reverb. Solo fechas confirmadas por la banda.
 //
-// Cada fecha se clasifica automáticamente según `rawDate` (YYYY-MM-DD):
-//   - rawDate >= hoy  → Próximos conciertos (ordenados del más cercano al más lejano)
-//   - rawDate < hoy   → Toques pasados (ordenados del más reciente al más antiguo)
+// Cada fecha se clasifica automáticamente según `rawDate` (YYYY-MM-DD) en hora de Colombia:
+//   - rawDate >= hoy (America/Bogota) → Próximos conciertos (más cercano primero)
+//   - rawDate < hoy  (America/Bogota) → Toques pasados (pasa automáticamente al día siguiente)
 //
 // Campos por fecha:
 //   id, title, date (texto visible), rawDate (YYYY-MM-DD), time, city, venue, address,
@@ -15,12 +15,16 @@
 //   photos       arreglo de fotos locales en /images/tour/<slug>/... (ej. [{ src, alt }])
 //   instagramUrl enlace al post/reel/carrusel oficial en Instagram (evita embeds bloqueados por CSP)
 
-function localTodayIso() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+function todayColombiaIso() {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
+  } catch {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
 }
 
 export const shows = [
@@ -55,7 +59,7 @@ export const shows = [
     address: null,
     lineup: [],
     price: null,
-    poster: null,
+    poster: "/images/tour/sonido-bestial-2026.jpg",
     status: "Realizado",
     statusType: "neutral",
     ticketUrl: null,
@@ -67,14 +71,14 @@ export const shows = [
 ];
 
 export const getUpcomingShows = () => {
-  const today = localTodayIso();
+  const today = todayColombiaIso();
   return shows
     .filter(s => s.rawDate >= today)
     .sort((a, b) => a.rawDate.localeCompare(b.rawDate));
 };
 
 export const getPastShows = () => {
-  const today = localTodayIso();
+  const today = todayColombiaIso();
   return shows
     .filter(s => s.rawDate < today)
     .sort((a, b) => b.rawDate.localeCompare(a.rawDate));

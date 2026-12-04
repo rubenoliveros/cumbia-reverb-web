@@ -2757,6 +2757,25 @@
   gap: 14px;
 }
 
+.past-show-card-with-poster {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 22px;
+}
+
+.past-show-poster-trigger {
+  width: 96px;
+}
+
+.past-show-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+
 .past-show-head {
   display: flex;
   align-items: center;
@@ -2870,12 +2889,14 @@
 
 @media (max-width: 760px) {
   .tour-card,
-  .tour-card-body {
+  .tour-card-body,
+  .past-show-card-with-poster {
     flex-direction: column;
     align-items: flex-start;
   }
 
-  .tour-poster-trigger {
+  .tour-poster-trigger,
+  .past-show-poster-trigger {
     width: 100%;
     max-width: 240px;
   }

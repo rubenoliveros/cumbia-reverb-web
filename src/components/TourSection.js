@@ -68,45 +68,54 @@ function renderPastCard(show) {
   const venueLine = [show.venue, show.address, show.city].filter(Boolean).join(' · ');
 
   return `
-    <article class="past-show-card" id="${show.id}">
-      <div class="past-show-head">
-        <div class="tour-date-box">
-          <span class="tour-date-day">${show.date}</span>
-          ${show.time ? `<span class="tour-date-time">${show.time}</span>` : ''}
+    <article class="past-show-card${show.poster ? ' past-show-card-with-poster' : ''}" id="${show.id}">
+      ${show.poster ? `
+        <button type="button" class="tour-poster-trigger past-show-poster-trigger" data-lightbox-src="${show.poster}" data-lightbox-alt="Afiche de ${show.title ?? show.venue}" aria-label="Ver afiche completo de ${show.title ?? show.venue}">
+          <img src="${show.poster}" alt="Afiche de ${show.title ?? show.venue}" class="tour-poster-thumb" width="120" height="154" loading="lazy" />
+          <span class="tour-poster-zoom">Ver afiche</span>
+        </button>
+      ` : ''}
+
+      <div class="past-show-content">
+        <div class="past-show-head">
+          <div class="tour-date-box">
+            <span class="tour-date-day">${show.date}</span>
+            ${show.time ? `<span class="tour-date-time">${show.time}</span>` : ''}
+          </div>
+
+          <div class="tour-venue-box">
+            ${show.title ? `<h4 class="past-show-title">${show.title}</h4>` : ''}
+            <p class="tour-venue">${venueLine}</p>
+          </div>
+
+          ${hasInstagram ? `
+            <a href="${show.instagramUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-instagram btn-sm past-show-ig-btn">
+              ${socialIcon('instagram', 16)}
+              <span>Ver en Instagram ↗</span>
+            </a>
+          ` : ''}
         </div>
 
-        <div class="tour-venue-box">
-          ${show.title ? `<h4 class="past-show-title">${show.title}</h4>` : ''}
-          <p class="tour-venue">${venueLine}</p>
-        </div>
+        ${hasRecap ? `<p class="past-show-recap">${show.recap}</p>` : ''}
 
-        ${hasInstagram ? `
-          <a href="${show.instagramUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-instagram btn-sm past-show-ig-btn">
-            ${socialIcon('instagram', 16)}
-            <span>Ver en Instagram ↗</span>
-          </a>
+        ${hasPhotos ? `
+          <div class="past-show-gallery" aria-label="Fotos de ${show.title ?? show.venue}">
+            ${photos.map((photo, idx) => {
+              const src = typeof photo === 'string' ? photo : photo.src;
+              const alt = typeof photo === 'string' ? `Foto ${idx + 1} de ${show.title ?? show.venue}` : (photo.alt || `Foto ${idx + 1}`);
+              return `
+                <button type="button" class="past-photo-btn" data-lightbox-src="${src}" data-lightbox-alt="${alt}">
+                  <img src="${src}" alt="${alt}" loading="lazy" />
+                </button>
+              `;
+            }).join('')}
+          </div>
+        ` : ''}
+
+        ${!hasArchiveContent ? `
+          <p class="past-show-pending">Recuento y fotos próximamente.</p>
         ` : ''}
       </div>
-
-      ${hasRecap ? `<p class="past-show-recap">${show.recap}</p>` : ''}
-
-      ${hasPhotos ? `
-        <div class="past-show-gallery" aria-label="Fotos de ${show.title ?? show.venue}">
-          ${photos.map((photo, idx) => {
-            const src = typeof photo === 'string' ? photo : photo.src;
-            const alt = typeof photo === 'string' ? `Foto ${idx + 1} de ${show.title ?? show.venue}` : (photo.alt || `Foto ${idx + 1}`);
-            return `
-              <button type="button" class="past-photo-btn" data-lightbox-src="${src}" data-lightbox-alt="${alt}">
-                <img src="${src}" alt="${alt}" loading="lazy" />
-              </button>
-            `;
-          }).join('')}
-        </div>
-      ` : ''}
-
-      ${!hasArchiveContent ? `
-        <p class="past-show-pending">Recuento y fotos próximamente.</p>
-      ` : ''}
     </article>
   `;
 }
