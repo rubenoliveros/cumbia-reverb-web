@@ -2587,3 +2587,318 @@
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
+
+/* ==========================================================================
+   GIRA: AFICHE, DETALLES DE FECHA Y ARCHIVO DE TOQUES PASADOS
+   ========================================================================== */
+.tour-card-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex: 1;
+  min-width: 0;
+}
+
+.tour-card-with-poster {
+  align-items: stretch;
+  gap: 24px;
+}
+
+.tour-poster-trigger {
+  position: relative;
+  flex-shrink: 0;
+  width: 118px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--color-border-card);
+  background: var(--color-bg-surface);
+  cursor: pointer;
+  padding: 0;
+}
+
+.tour-poster-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform var(--transition-smooth);
+}
+
+.tour-poster-trigger:hover .tour-poster-thumb,
+.tour-poster-trigger:focus-visible .tour-poster-thumb {
+  transform: scale(1.04);
+}
+
+.tour-poster-zoom {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 6px 8px;
+  background: rgba(var(--rgb-bg), 0.85);
+  color: var(--color-rayo);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.tour-date-time {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-rayo);
+  margin-top: 4px;
+}
+
+.tour-event-title {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: var(--color-hueso);
+  margin-bottom: 4px;
+}
+
+.tour-lineup {
+  font-size: 0.88rem;
+  color: var(--color-text-subtle);
+  margin-top: 6px;
+}
+
+.tour-price {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(var(--rgb-rayo), 0.12);
+  border: 1px solid rgba(var(--rgb-rayo), 0.3);
+  color: var(--color-rayo);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* NextShow con afiche y hora */
+.next-show-card-with-poster {
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+}
+
+.next-show-poster-link {
+  display: block;
+  width: 72px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--color-border-card);
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.next-show-poster-link:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-rayo);
+}
+
+.next-show-poster {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.next-show-date-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.next-show-time {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-rayo);
+}
+
+.next-show-price {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-rayo);
+  margin-top: 4px;
+}
+
+/* Archivo de toques pasados */
+.tour-past-block {
+  max-width: 900px;
+  margin: 0 auto 48px auto;
+}
+
+.tour-past-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.tour-past-heading {
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 900;
+  color: var(--color-hueso);
+}
+
+.tour-past-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.past-show-card {
+  padding: 22px 26px;
+  border-radius: var(--radius-lg);
+  background: rgba(var(--rgb-hueso), 0.03);
+  border: 1px solid var(--color-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.past-show-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.past-show-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--color-text-main);
+  margin-bottom: 4px;
+}
+
+.past-show-recap {
+  font-size: 0.94rem;
+  color: var(--color-text-subtle);
+  line-height: 1.65;
+}
+
+.past-show-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.past-photo-btn {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--color-border-card);
+  padding: 0;
+  background: var(--color-bg-surface);
+  cursor: pointer;
+}
+
+.past-photo-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform var(--transition-smooth);
+}
+
+.past-photo-btn:hover img {
+  transform: scale(1.05);
+}
+
+.past-show-ig-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.past-show-pending {
+  font-size: 0.85rem;
+  color: var(--color-text-dim);
+  font-style: italic;
+}
+
+/* Lightbox de afiches y fotos de gira */
+.tour-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(var(--rgb-bg), 0.92);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.tour-lightbox[hidden] {
+  display: none;
+}
+
+.tour-lightbox-img {
+  max-width: min(92vw, 720px);
+  max-height: 88vh;
+  width: auto;
+  height: auto;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-dropdown);
+}
+
+.tour-lightbox-close {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-card);
+  background: var(--color-bg-surface-elevated);
+  color: var(--color-hueso);
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.tour-lightbox-close:hover,
+.tour-lightbox-close:focus-visible {
+  border-color: var(--color-rayo);
+  color: var(--color-rayo);
+}
+
+@media (max-width: 760px) {
+  .tour-card,
+  .tour-card-body {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .tour-poster-trigger {
+    width: 100%;
+    max-width: 240px;
+  }
+
+  .next-show-card-with-poster {
+    grid-template-columns: 1fr;
+  }
+
+  .next-show-poster-link {
+    width: 140px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-poster-thumb,
+  .next-show-poster-link,
+  .past-photo-btn img {
+    transition: none;
+  }
+
+  .tour-poster-trigger:hover .tour-poster-thumb,
+  .next-show-poster-link:hover,
+  .past-photo-btn:hover img {
+    transform: none;
+  }
+}
