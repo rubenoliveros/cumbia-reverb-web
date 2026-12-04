@@ -75,6 +75,18 @@ export const shows = [
     poster: "/images/tour/sonido-bestial-2026.jpg"
   }),
   pastShow({
+    id: "show-2026-09-19",
+    title: "Noche de Distorsión",
+    date: "19 SEP 2026",
+    rawDate: "2026-09-19",
+    time: "9:00 PM",
+    city: "Sincelejo, Sucre",
+    venue: "Café la 14",
+    address: "Calle 19 #19-43",
+    lineup: ["Cumbia Reverb"],
+    poster: "/images/tour/2026-09-19-noche-de-distorsion-sincelejo.jpg"
+  }),
+  pastShow({
     id: "show-2026-08-28",
     title: "Noche de Ruido Sudaca",
     date: "28 AGO 2026",
