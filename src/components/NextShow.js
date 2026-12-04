@@ -1,10 +1,13 @@
 // src/components/NextShow.js
 // Próxima fecha en vivo + llamada a booking. Se usa en la Home y en la página del disco.
 
-import { tourData } from '../data/tourData.js';
+import { tourData, getUpcomingShows } from '../data/tourData.js';
 
 export function renderNextShow({ title = 'Próximo <span class="text-reverb">concierto</span>' } = {}) {
-  const show = tourData.upcomingShows[0];
+  const show = getUpcomingShows()[0];
+  const venueSummary = show
+    ? [show.venue, show.address, show.city].filter(Boolean).join(' · ')
+    : '';
 
   return `
     <section class="section section-alt">
@@ -16,11 +19,20 @@ export function renderNextShow({ title = 'Próximo <span class="text-reverb">con
 
         <div class="next-show">
           ${show ? `
-            <div class="next-show-card">
-              <span class="next-show-date">${show.date}</span>
+            <div class="next-show-card${show.poster ? ' next-show-card-with-poster' : ''}">
+              ${show.poster ? `
+                <a href="#/gira" class="next-show-poster-link" aria-label="Ver detalles de ${show.title ?? show.venue}">
+                  <img src="${show.poster}" alt="Afiche de ${show.title ?? show.venue}" class="next-show-poster" width="96" height="154" loading="lazy" />
+                </a>
+              ` : ''}
+              <div class="next-show-date-col">
+                <span class="next-show-date">${show.date}</span>
+                ${show.time ? `<span class="next-show-time">${show.time}</span>` : ''}
+              </div>
               <div>
-                <h3 class="next-show-city">${show.city}</h3>
-                <p class="next-show-venue">${show.venue}</p>
+                <h3 class="next-show-city">${show.title ?? show.city}</h3>
+                <p class="next-show-venue">${venueSummary}</p>
+                ${show.price ? `<p class="next-show-price">${show.price}</p>` : ''}
               </div>
               <a href="#/gira" class="btn btn-secondary btn-sm"><span>Ver la gira</span></a>
             </div>

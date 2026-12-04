@@ -40,7 +40,7 @@ export function renderFollowSection() {
       <div class="container">
         <div class="section-header">
           <span class="section-tag">Síguenos</span>
-          <h2 class="section-title follow-headline${isPending(headline) ? ' is-pending' : ''}">${headline}</h2>
+          ${isPending(headline) ? '' : `<h2 class="section-title follow-headline">${headline}</h2>`}
         </div>
 
         <ul class="follow-grid">
