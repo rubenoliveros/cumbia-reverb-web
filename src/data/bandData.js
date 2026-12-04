@@ -4,7 +4,6 @@
 // placeholder (Lorem ipsum / null) para reemplazar cuando la banda entregue el contenido.
 
 const LOREM = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
-const PLACEHOLDER_PHOTO = "/images/placeholder.svg";
 
 // true si el texto falta o sigue siendo placeholder: la UI no lo muestra.
 export const isPending = text => !text || text.startsWith("Lorem ipsum");
@@ -72,8 +71,8 @@ export const bandData = {
   },
   members: [
     { id: "celta", name: "Celta", role: "Voz", country: "Colombia", flag: "🇨🇴", image: "/images/members/celta.jpg", bio: LOREM },
-    { id: "miguel", name: "Miguel", role: "Guitarra", country: "Colombia", flag: "🇨🇴", image: PLACEHOLDER_PHOTO, bio: LOREM },
+    { id: "miguel", name: "Miguel", role: "Guitarra", country: "Colombia", flag: "🇨🇴", image: "/images/members/miguel.jpg", bio: LOREM },
     { id: "matias", name: "Matias", role: "Bajo", country: "Argentina", flag: "🇦🇷", image: "/images/members/matias.jpg", bio: LOREM },
-    { id: "ruben", name: "Ruben", role: "Batería", country: "Venezuela", flag: "🇻🇪", image: PLACEHOLDER_PHOTO, bio: LOREM }
+    { id: "ruben", name: "Ruben", role: "Batería", country: "Venezuela", flag: "🇻🇪", image: "/images/members/ruben.jpg", bio: LOREM }
   ]
 };
