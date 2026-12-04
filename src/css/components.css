@@ -2741,6 +2741,40 @@
   color: var(--color-hueso);
 }
 
+.tour-past-subtitle {
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.tour-past-year-group {
+  margin-top: 28px;
+}
+
+.tour-past-year-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.tour-past-year {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: var(--color-sancocho);
+  letter-spacing: 0.04em;
+}
+
+.tour-past-year-count {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text-dim);
+}
+
 .tour-past-list {
   display: flex;
   flex-direction: column;
