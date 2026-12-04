@@ -26,9 +26,7 @@ export function renderBandPage() {
           <h1 class="band-intro-title">${bandData.name}</h1>
           <p class="band-intro-tagline">${withFlags(bandData.tagline)}</p>
 
-          <!-- PENDIENTE: presentación corta de la banda. Se deja el Lorem ipsum visible a
-               propósito, como recordatorio, hasta que la banda escriba el texto (bio.summary). -->
-          <p class="band-intro-lead">${bandData.bio.summary}</p>
+          ${isPending(bandData.bio.summary) ? '' : `<p class="band-intro-lead">${bandData.bio.summary}</p>`}
           ${bio.map(p => `<p class="band-intro-text">${p}</p>`).join('')}
 
           <div class="album-hero-actions">
