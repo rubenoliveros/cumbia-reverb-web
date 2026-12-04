@@ -6,7 +6,10 @@
     "directory": "./dist"
   },
   // Sin código de servidor: solo archivos estáticos. Los headers de seguridad están en public/_headers.
-  "workers_dev": true,
+  "routes": [
+    { "pattern": "cumbiareverb.com", "custom_domain": true }
+  ],
+  "workers_dev": false,
   "preview_urls": true,
   "previews": {}
 }

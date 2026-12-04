@@ -4,7 +4,7 @@
 
 Sitio web oficial de **Cumbia Reverb**, banda de canciones originales radicada en Medellín, Colombia. Construido como SPA ligera sin frameworks con Vite, Vanilla JavaScript, Vanilla CSS y despliegue estático en Cloudflare Workers.
 
-- 🌐 **Dominio:** [cumbiareverb.com](https://cumbiareverb.com) *(en versión de prueba en `*.workers.dev`)*
+- 🌐 **Dominio:** [cumbiareverb.com](https://cumbiareverb.com)
 - 🎵 **Spotify:** [Cumbia Reverb](https://open.spotify.com/artist/2QDEorhtmjmhWrFEItrp4i) — *Sancocho Pa' Ratas* (12 temas)
 - 📸 **Instagram:** [@cumbia_reverb](https://www.instagram.com/cumbia_reverb/)
 - 🎬 **TikTok:** [@reverb.cumbia](https://www.tiktok.com/@reverb.cumbia)
