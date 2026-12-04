@@ -1,96 +1,71 @@
-# 🤖 AGENTS.md — Memoria Persistente & Directrices de Desarrollo
+# AGENTS.md — Directrices de Desarrollo (`CR_Site`)
 
-Este archivo sirve como memoria persistente, contexto de arquitectura y guía operativa para cualquier agente de IA o desarrollador que trabaje en el proyecto **Cumbia Reverb Web** (`CR_Site`).
-
----
-
-## 🎸 1. Contexto del Proyecto & Misión
-
-- **Banda:** **Cumbia Reverb**
-- **Dominio Oficial:** [cumbiareverb.com](https://cumbiareverb.com)
-- **Lema / Esencia:** *"Puro Rocanrol Sudaca 🇨🇴 🇦🇷 🇻🇪 — Sancocho pa' Ratas"*
-- **Género / Estilo:** Cumbia Psicodélica / Surf Reverb / Chicha Moderna / Garage Tropical
-- **Benchmark / Referencia:** [Pato el Pez](https://patoelpez.netlify.app/)
-  - Arquitectura moderna Single Page.
-  - Reproductor de audio continuo sin cortes al navegar.
-  - Tarjetas de integrantes con micro-interacciones vivas y equipamiento (*gear*).
-  - Hub protagónico de YouTube y catálogo musical de Spotify.
-  - Tienda de merchandising directa vía WhatsApp sin fricción de carritos complejos.
-  - Electronic Press Kit (EPK) y Rider Técnico interactivo para programadores de festivales.
+Fuente única de instrucciones para cualquier agente de IA o desarrollador en el sitio oficial de **Cumbia Reverb** ([cumbiareverb.com](https://cumbiareverb.com)).
 
 ---
 
-## 👥 2. Alineación Oficial de la Banda (Lineup)
+## 1. Proyecto & Alineación Oficial
 
-Base: **Medellín, Colombia**. Banda de canciones originales.
-
-1. **Celta** (Colombia 🇨🇴) — Voz
-2. **Miguel** (Colombia 🇨🇴) — Guitarra
-3. **Matias** (Argentina 🇦🇷) — Bajo.
-4. **Ruben** (Venezuela 🇻🇪) — Batería
-
-> [!IMPORTANT]
-> **Regla de contenido:** no inventar datos (bios, citas, equipos, fechas, cifras, vistas, productos, precios, letras, créditos, fotos o audios generados). Lo que la banda no haya confirmado va como placeholder (`Lorem ipsum` / `null`) y la UI lo oculta o lo marca como pendiente.
-
-**Objetivos:** darse a conocer, tocar en festivales grandes de Antioquia y Colombia, y organizar eventos propios de 500+ personas. No hacen matrimonios; sí eventos de empresa.
-
----
-
-## 🔗 3. Canales Digitales & IDs Oficiales
-
-- **Spotify Artist ID:** `2QDEorhtmjmhWrFEItrp4i` (`https://open.spotify.com/artist/2QDEorhtmjmhWrFEItrp4i`)
-  - Disco: *Sancocho Pa' Ratas*, 12 temas (`https://open.spotify.com/album/4QuTFlEuHSPElog6YmUZxb`). Portada: `public/images/covers/official_cover.jpg`.
-  - Tracklist completo en `src/data/musicData.js`.
-- **YouTube:** pendiente, el canal está por crear (`bandData.social.youtube = null`).
-- **Instagram:** `@cumbia_reverb` (`https://www.instagram.com/cumbia_reverb/`)
-- **TikTok:** `@reverb.cumbia` (`https://www.tiktok.com/@reverb.cumbia`)
-- **Contacto Booking:** `booking@cumbiareverb.com` · Persona de contacto y WhatsApp por definir (la página de contacto muestra "Por definir").
+- **Banda:** Cumbia Reverb — *"Puro Rocanrol Sudaca 🇨🇴 🇦🇷 🇻🇪"* (canciones originales, Medellín, Colombia).
+- **Estilo:** Cumbia psicodélica / Surf reverb / Chicha moderna / Garage tropical.
+- **Objetivos:** darse a conocer, tocar en festivales de Antioquia y Colombia y producir eventos propios (500+ personas). Hacen eventos de empresa; **no hacen matrimonios**.
+- **Alineación (4 integrantes):**
+  1. **Celta** (Colombia 🇨🇴) — Voz
+  2. **Miguel** (Colombia 🇨🇴) — Guitarra
+  3. **Matias** (Argentina 🇦🇷) — Bajo
+  4. **Ruben** (Venezuela 🇻🇪) — Batería
+- **Canales confirmados:**
+  - **Spotify:** `2QDEorhtmjmhWrFEItrp4i` ([artista](https://open.spotify.com/artist/2QDEorhtmjmhWrFEItrp4i)) · Disco *Sancocho Pa' Ratas* (12 temas, [álbum](https://open.spotify.com/album/4QuTFlEuHSPElog6YmUZxb)).
+  - **Instagram:** `@cumbia_reverb` (`https://www.instagram.com/cumbia_reverb/`)
+  - **TikTok:** `@reverb.cumbia` (`https://www.tiktok.com/@reverb.cumbia`)
+  - **Booking:** `booking@cumbiareverb.com` (persona de contacto y WhatsApp aún por definir).
+  - **YouTube:** pendiente (`bandData.social.youtube = null`).
 
 ---
 
-## 🎨 4. Sistema de Diseño Visual (Design Tokens)
+## 2. Guardrails Innegociables
 
-> [!IMPORTANT]
-> **Colores:** lee siempre [`PALETA.md`](PALETA.md) antes de tocar colores. Es la fuente oficial de la paleta (portada de *Sancocho Pa' Ratas* + logos), sus usos y reglas de contraste. Usa solo los tokens de `src/css/variables.css` (`--color-sancocho`, `--color-rayo`, `--color-cromo`, `--color-hueso`, `rgba(var(--rgb-…), α)`); no escribas hex sueltos. Si cambias la paleta, actualiza `PALETA.md` y `variables.css` juntos.
+1. **Cero contenido inventado:** no inventes bios, citas, equipos (*gear*), fechas, cifras de seguidores/reproducciones, productos, precios, letras, créditos, fotos ni audios. Lo no confirmado va como placeholder (`Lorem ipsum` / `null`) y la UI lo oculta o marca como pendiente usando `isPending()` (`src/data/bandData.js`) o `upcoming: true` (`src/data/musicData.js`).
+2. **Sin frameworks ni CSS utilitario:** Vanilla JS (ES Modules) + Vite + Vanilla CSS modular. No instales React, TailwindCSS ni shadcn.
+3. **Colores estrictos:** lee [PALETA.md](PALETA.md) antes de tocar cualquier color. Usa únicamente tokens de `src/css/variables.css` (`--color-*`, `rgba(var(--rgb-*), α)`); no escribas hex ni `rgba()` sueltos salvo las excepciones de `PALETA.md §3` y `§5`. Si cambias la paleta, actualiza `PALETA.md` y `variables.css` juntos.
+4. **Movimiento reducido:** toda animación nueva en CSS o Canvas debe respetar `prefers-reduced-motion: reduce`.
+5. **Seguridad / CSP:** el sitio corre en Cloudflare Workers Static Assets con políticas estrictas en `public/_headers`. Si agregas fuentes, embeds o imágenes de un dominio externo nuevo, actualízalo en la directiva CSP correspondiente o el navegador lo bloqueará.
+6. **Datos estructurados sincronizados:** si cambian redes oficiales, integrantes o discos publicados, actualiza también el bloque JSON-LD `MusicGroup` en `index.html`.
 
-- **Filosofía:** Rock de escenario ("Alto Voltaje"): negro escenario, el rojo de la portada como identidad, amarillo eléctrico para la interacción y cromo como detalle, y Glassmorphism (`backdrop-filter: blur(...)`).
-- **Tipografías:**
-  - Títulos y Acentos: `'Syne', sans-serif` (Google Fonts, weights: 700, 800, 900)
-  - Textos y UI: `'Plus Jakarta Sans', sans-serif` (Google Fonts, weights: 400, 500, 600, 700, 800)
+---
 
-> [!IMPORTANT]
-> **Regla de Estilos:** Se utiliza Vanilla CSS modular con variables en `src/css/variables.css`. No usar TailwindCSS a menos que se solicite explícitamente.
+## 3. Arquitectura del Sitio
+
+- **Shell persistente (`src/main.js`):** navbar, footer, modales y reproductor de audio se montan una sola vez para que la música no se corte al navegar. Un MP3 real en `public/audio/` referenciado en `audioPreview` activa automáticamente `AudioPlayer`.
+- **Enrutador hash (`src/router.js` + `src/routes.js`):** usa rutas `#/<ruta>` con redirección automática de anclas viejas (`legacyHash`) y `aliases`. Cada página exporta `renderX()` y opcionalmente `initX()` (que puede retornar una función de limpieza ejecutada al cambiar de ruta).
+- **Menú activo (Fase 1):** **Banda** (`/banda`) · **Discos** (`/discos`, con desplegable automático por cada entrada de `albums`) · **Gira** (`/gira`) · **Contacto** (`/contacto`).
+- **Fase 2 oculta (no activar sin contenido real):** `/videos`, `/tienda` y `/epk` tienen componentes base en `src/components/`, pero quedan fuera de `featureRoutes` hasta recibir material confirmado.
+- **Assets y despliegue:** `brand/` guarda los logos originales y no se publica; el sitio compilado sale de `dist/` vía Cloudflare Workers Builds (`wrangler.jsonc`). El modo preview (`*.workers.dev`) se controla desde `src/data/siteConfig.js` + `X-Robots-Tag` en `public/_headers`.
+
+---
+
+## 4. Comandos y Definition of Done
 
 > [!NOTE]
-> **21st.dev:** se usa solo como catálogo de inspiración (vía su MCP o el "copy prompt"). Sus componentes vienen en React + Tailwind: se reescriben como `renderX()`/`initX()` en JS vanilla con CSS sobre los tokens de `PALETA.md`, respetando `prefers-reduced-motion`. No se instalan React, Tailwind ni shadcn.
+> En Windows con PowerShell restringido (`npm.ps1` bloqueado), ejecuta `npm.cmd` en lugar de `npm`.
+
+- **Desarrollo local:** `npm run dev` (puerto `3000`)
+- **Validación completa:** `npm run check` (valida paleta CSS, existencia de assets en `public/`, coherencia `siteConfig.js` ↔ `public/_headers` y compila `vite build`)
+- **Build de producción:** `npm run build`
+
+**Antes de dar una tarea por terminada:**
+1. Ejecuta `npm run check` (o `npm.cmd run check`) y confirma salida verde (`exit 0`).
+2. Verifica que no se hayan introducido datos ficticios, hex fuera de token ni recursos externos ausentes en `public/_headers`.
+3. Si tocaste páginas o rutas, confirma que cualquier `initX()` con listeners globales o `requestAnimationFrame` devuelva su función de limpieza.
+4. **Ramas limpias:** mantén solo `main` y la rama de trabajo activa; al cerrar/mergear el PR, elimina la rama vieja antes de abrir la siguiente.
 
 ---
 
-## 📂 5. Estructura del Código
+## 5. Guías y Skills (Progressive Disclosure)
 
-Vite + JS vanilla, sin framework. Páginas en `src/pages/`, componentes `renderX()`/`initX()` en `src/components/`, datos de la banda en `src/data/`, registro de rutas en `src/routes.js` (fuente única de navegación) y shell persistente en `src/main.js` (el reproductor sigue sonando al navegar). `brand/` guarda los logos originales y no se publica; un MP3 real en `public/audio/` activa el reproductor.
+Usa estas guías bajo demanda en lugar de duplicar procedimientos:
 
-### ➕ Agregar una nueva funcionalidad / página
-
-1. Crea el componente con `renderX()` (retorna HTML) y opcionalmente `initX()` (conecta eventos; puede retornar una función de limpieza que se ejecuta al salir de la página).
-2. Agrega una entrada en `featureRoutes` de `src/routes.js` (`path`, `title`, `menuLabel`, `icon`, `description`, `group`).
-3. Listo: navbar, menú móvil, footer y la tarjeta en la página de inicio se generan solos.
-
-Menú actual: **Banda · Discos · Gira · Contacto**. Una ruta con `children` se muestra como desplegable (Discos).
-
-### 💿 Agregar un disco
-
-Agrega un objeto al arreglo `albums` de `src/data/musicData.js` (mismos campos que *Sancocho Pa' Ratas*). Su página `#/discos/<slug>`, su entrada en el desplegable "Discos" y su tarjeta en `#/discos` se generan solas. Los discos se ordenan solos por `releaseDate` (más nuevo primero); el último disco publicado es el que se promociona en la Home y el hero. Un disco anunciado que aún no sale lleva `upcoming: true` (hoy: el nuevo EP, placeholder sin título, fecha ni temas). Con `palette` la página del disco usa los colores de su portada (PALETA.md §6).
-
-> [!NOTE]
-> Las anclas antiguas de la versión one-page (`#musica`, `#tienda`, …) redirigen automáticamente a la nueva ruta mediante `legacyHash`.
-
----
-
-## 🌐 6. Despliegue (Cloudflare Workers)
-
-- **Hosting:** Cloudflare Workers (Static Assets) con Workers Builds conectado a GitHub (`rubenoliveros/cumbia-reverb-web`). Cada merge a `main` se publica solo: build `npm run build`, deploy `npx wrangler deploy` (config en `wrangler.jsonc`, sirve `dist/`).
-- **Headers de seguridad:** `public/_headers` (CSP, nosniff, Referrer-Policy, Permissions-Policy, frame-ancestors). Si agregas un servicio externo (fuentes, embeds, imágenes remotas), agrégalo a la CSP o el navegador lo bloqueará.
-- **Versión de prueba (hoy):** el sitio vive en `cumbia-reverb.<cuenta>.workers.dev`, sin el dominio. `src/data/siteConfig.js` controla la etiqueta "Versión de prueba", la semana y el enlace de feedback (grupo de WhatsApp); `X-Robots-Tag: noindex` en `_headers` evita que Google la indexe.
-- **Lanzamiento en cumbiareverb.com:** `preview.enabled = false`, borrar la línea `X-Robots-Tag` de `_headers` y agregar el dominio como Custom Domain del Worker en Cloudflare.
-- **Correo:** Cloudflare Email Routing reenvía `booking@cumbiareverb.com`; el dominio no envía correo (DMARC `p=reject`).
+- **Paleta y contrastes:** [PALETA.md](PALETA.md)
+- **Agregar o actualizar un disco:** `.agents/skills/agregar-disco/SKILL.md`
+- **Crear una página nueva o activar Fase 2:** `.agents/skills/nueva-pagina/SKILL.md`
+- **Checklist de lanzamiento a `cumbiareverb.com`:** `.agents/skills/lanzar-produccion/SKILL.md`

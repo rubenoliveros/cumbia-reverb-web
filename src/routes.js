@@ -1,8 +1,8 @@
 // src/routes.js
 // Registro central de páginas. Para agregar una nueva funcionalidad:
 //   1. Crea su componente (render + init opcional) en src/components/ o src/pages/
-//   2. Agrega una entrada aquí. El navbar, el menú móvil, el footer y las
-//      tarjetas de la página de inicio se generan automáticamente.
+//   2. Agrega una entrada aquí. El navbar, el menú móvil y el footer se generan
+//      automáticamente.
 //
 // Campos:
 //   path        Ruta hash (ej: '/musica' → cumbiareverb.com/#/musica)

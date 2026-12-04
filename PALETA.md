@@ -71,7 +71,12 @@ Para transparencias usa los canales RGB: `rgba(var(--rgb-rayo), 0.12)`, `rgba(va
 ## 3. Colores funcionales (no son de la paleta)
 Se permiten solo para estos usos:
 - **Estado "confirmado":** `--color-success` `#6bbf59`.
-- **Marcas de terceros:** Spotify `#1db954`, YouTube `#ff0000`, WhatsApp `#25d366`. Van solo en sus botones e íconos.
+- **Marcas de terceros:** van solo en sus botones e íconos:
+  - Spotify: `#1db954` (hover `#1ed760`)
+  - YouTube: `#ff0000` (hover `#cc0000`)
+  - WhatsApp: `#25d366` (hover `#2ee271`, texto `#0b1e10`)
+  - Instagram: degradado `#f09433` → `#dc2743` → `#bc1888`
+  - TikTok: fondo `#000`, desfase `#25f4ee` / `#fe2c55`
 - **Banderas** (`src/components/flags.js`): colores oficiales de Colombia, Argentina y Venezuela.
 
 ## 4. Logos

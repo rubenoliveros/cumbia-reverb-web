@@ -1,0 +1,11 @@
+{
+  "site-quality-gate": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./hooks/stop-check.mjs",
+        "timeout": 15
+      }
+    ]
+  }
+}
