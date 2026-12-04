@@ -59,13 +59,7 @@ export function initHeroCanvas() {
   const tokens = getComputedStyle(document.documentElement);
   const [rayo, sancocho, hueso] = ['rayo', 'sancocho', 'hueso'].map(n => tokens.getPropertyValue(`--rgb-${n}`).trim());
 
-  function resize() {
-    width = canvas.width = window.innerWidth;
-    height = canvas.height = window.innerHeight;
-  }
-
-  window.addEventListener('resize', resize);
-  resize();
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function drawWave(yOffset, amplitude, frequency, speed, color, lineWidth) {
     ctx.beginPath();
@@ -85,7 +79,7 @@ export function initHeroCanvas() {
     ctx.stroke();
   }
 
-  function animate() {
+  function drawFrame() {
     ctx.clearRect(0, 0, width, height);
 
     const centerY = height * 0.45;
@@ -94,12 +88,24 @@ export function initHeroCanvas() {
     drawWave(centerY - 25, 45, 0.007, 0.03, `rgba(${rayo}, 0.3)`, 2.5);
     drawWave(centerY, 60, 0.009, 0.045, `rgba(${sancocho}, 0.35)`, 3.0);
     drawWave(centerY + 25, 50, 0.006, 0.025, `rgba(${hueso}, 0.22)`, 2.0);
+  }
 
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+    if (prefersReducedMotion) drawFrame();
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  function animate() {
+    drawFrame();
     phase += 1;
     animationId = requestAnimationFrame(animate);
   }
 
-  animate();
+  if (!prefersReducedMotion) animate();
 
   // Button actions
   document.getElementById('heroBookingTrigger')?.addEventListener('click', () => {
@@ -107,7 +113,7 @@ export function initHeroCanvas() {
   });
 
   return () => {
-    cancelAnimationFrame(animationId);
+    if (animationId) cancelAnimationFrame(animationId);
     window.removeEventListener('resize', resize);
   };
 }
