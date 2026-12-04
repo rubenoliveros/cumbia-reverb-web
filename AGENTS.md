@@ -12,8 +12,8 @@ Fuente única de instrucciones para cualquier agente de IA o desarrollador en el
 - **Alineación (4 integrantes):**
   1. **Celta** (Colombia 🇨🇴) — Voz
   2. **Miguel** (Colombia 🇨🇴) — Guitarra
-  3. **Matias** (Argentina 🇦🇷) — Bajo
-  4. **Ruben** (Venezuela 🇻🇪) — Batería
+  3. **Matías** (Argentina 🇦🇷) — Bajo
+  4. **Rubén** (Venezuela 🇻🇪) — Batería
 - **Canales confirmados:**
   - **Spotify:** `2QDEorhtmjmhWrFEItrp4i` ([artista](https://open.spotify.com/artist/2QDEorhtmjmhWrFEItrp4i)) · Disco *Sancocho Pa' Ratas* (12 temas, [álbum](https://open.spotify.com/album/4QuTFlEuHSPElog6YmUZxb)).
   - **Instagram:** `@cumbia_reverb` (`https://www.instagram.com/cumbia_reverb/`)
