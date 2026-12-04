@@ -64,7 +64,7 @@ function renderPastCard(show) {
   const photos = Array.isArray(show.photos) ? show.photos : [];
   const hasPhotos = photos.length > 0;
   const hasInstagram = Boolean(show.instagramUrl);
-  const hasArchiveContent = hasRecap || hasPhotos || hasInstagram;
+  const guests = guestBands(show.lineup);
   const venueLine = [show.venue, show.address, show.city].filter(Boolean).join(' · ');
 
   return `
@@ -86,6 +86,7 @@ function renderPastCard(show) {
           <div class="tour-venue-box">
             ${show.title ? `<h4 class="past-show-title">${show.title}</h4>` : ''}
             <p class="tour-venue">${venueLine}</p>
+            ${guests.length > 0 ? `<p class="tour-lineup">Con ${guests.join(' · ')}</p>` : ''}
           </div>
 
           ${hasInstagram ? `
@@ -111,13 +112,19 @@ function renderPastCard(show) {
             }).join('')}
           </div>
         ` : ''}
-
-        ${!hasArchiveContent ? `
-          <p class="past-show-pending">Recuento y fotos próximamente.</p>
-        ` : ''}
       </div>
     </article>
   `;
+}
+
+function groupByYear(list) {
+  const groups = new Map();
+  for (const show of list) {
+    const year = show.rawDate?.slice(0, 4) || 'Archivo';
+    if (!groups.has(year)) groups.set(year, []);
+    groups.get(year).push(show);
+  }
+  return [...groups.entries()];
 }
 
 export function renderTourSection() {
@@ -151,11 +158,20 @@ export function renderTourSection() {
             <div class="tour-past-header">
               <span class="section-tag">Archivo en vivo</span>
               <h3 class="tour-past-heading">Toques pasados</h3>
+              <p class="tour-past-subtitle">Historial de presentaciones (${pastShows.length} toques). Próximamente iremos sumando recuentos y fotos de cada fecha.</p>
             </div>
 
-            <div class="tour-past-list">
-              ${pastShows.map(renderPastCard).join('')}
-            </div>
+            ${groupByYear(pastShows).map(([year, yearShows]) => `
+              <div class="tour-past-year-group">
+                <div class="tour-past-year-bar">
+                  <span class="tour-past-year">${year}</span>
+                  <span class="tour-past-year-count">${yearShows.length} ${yearShows.length === 1 ? 'toque' : 'toques'}</span>
+                </div>
+                <div class="tour-past-list">
+                  ${yearShows.map(renderPastCard).join('')}
+                </div>
+              </div>
+            `).join('')}
           </div>
         ` : ''}
 
