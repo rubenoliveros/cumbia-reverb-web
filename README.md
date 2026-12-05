@@ -26,7 +26,7 @@ Sitio web oficial de **Cumbia Reverb**, banda de canciones originales radicada e
 - **Inicio (`#/`):** Hero con ondas de reverberación en Canvas, bloque de redes, resumen de la banda, teaser del último disco publicado y próximo concierto.
 - **La Banda (`#/banda`):** Historia, estilo e integrantes.
 - **Discos (`#/discos` y `#/discos/<slug>`):** Discografía ordenada automáticamente por fecha de lanzamiento, con soporte para discos anunciados (`upcoming`) y paleta propia por portada (`paletas-disco.css`).
-- **Gira (`#/gira`):** Fechas confirmadas y acceso al modal de cotización.
+- **En Vivo (`#/en-vivo`):** Próximos conciertos y archivo de toques pasados por año con afiches ampliables y acceso al modal de cotización.
 - **Contacto (`#/contacto`):** Tarjetas separadas por tema (booking y prensa) + modal de cotización.
 - **Reproductor persistente:** Se activa automáticamente al añadir previews MP3 reales en `public/audio/`.
 

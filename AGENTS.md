@@ -38,7 +38,7 @@ Fuente única de instrucciones para cualquier agente de IA o desarrollador en el
 
 - **Shell persistente (`src/main.js`):** navbar, footer, modales y reproductor de audio se montan una sola vez para que la música no se corte al navegar. Un MP3 real en `public/audio/` referenciado en `audioPreview` activa automáticamente `AudioPlayer`.
 - **Enrutador hash (`src/router.js` + `src/routes.js`):** usa rutas `#/<ruta>` con redirección automática de anclas viejas (`legacyHash`) y `aliases`. Cada página exporta `renderX()` y opcionalmente `initX()` (que puede retornar una función de limpieza ejecutada al cambiar de ruta).
-- **Menú activo (Fase 1):** **Banda** (`/banda`) · **Discos** (`/discos`, con desplegable automático por cada entrada de `albums`) · **Gira** (`/gira`) · **Contacto** (`/contacto`).
+- **Menú activo (Fase 1):** **Banda** (`/banda`) · **Discos** (`/discos`, con desplegable automático por cada entrada de `albums`) · **En Vivo** (`/en-vivo`, alias `/gira`, `/toques`, `/conciertos`) · **Contacto** (`/contacto`).
 - **Fase 2 oculta (no activar sin contenido real):** `/videos`, `/tienda` y `/epk` tienen componentes base en `src/components/`, pero quedan fuera de `featureRoutes` hasta recibir material confirmado.
 - **Assets y despliegue:** `brand/` guarda los logos originales y no se publica; el sitio compilado sale de `dist/` vía Cloudflare Workers Builds (`wrangler.jsonc`). El modo preview (`*.workers.dev`) se controla desde `src/data/siteConfig.js` + `X-Robots-Tag` en `public/_headers`.
 

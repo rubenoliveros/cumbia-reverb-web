@@ -419,7 +419,7 @@ export const getPastShows = () => {
 };
 
 export const tourData = {
-  description: "Próximas presentaciones en vivo y archivo de toques de Cumbia Reverb.",
+  description: "Próximas fechas en vivo y archivo de presentaciones de Cumbia Reverb.",
   get upcomingShows() {
     return getUpcomingShows();
   },

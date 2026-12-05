@@ -132,15 +132,15 @@ export function renderTourSection() {
   const pastShows = getPastShows();
 
   return `
-    <section class="section section-alt" id="gira">
+    <section class="section section-alt" id="en-vivo">
       <div class="ambient-glow ambient-rayo"></div>
 
       <div class="container" style="position: relative; z-index: 2;">
         <div class="section-header">
-          <span class="section-tag">CALENDARIO EN VIVO</span>
+          <span class="section-tag">EN TARIMA</span>
           <h2 class="section-title">
-            <span>Gira &</span>
-            <span class="text-gradient-fuego">Próximos Conciertos</span>
+            <span>Conciertos &</span>
+            <span class="text-gradient-fuego">Toques</span>
           </h2>
           <p class="section-subtitle">
             ${tourData.description}

@@ -21,7 +21,7 @@ export function renderNextShow({ title = 'Próximo <span class="text-reverb">con
           ${show ? `
             <div class="next-show-card${show.poster ? ' next-show-card-with-poster' : ''}">
               ${show.poster ? `
-                <a href="#/gira" class="next-show-poster-link" aria-label="Ver detalles de ${show.title ?? show.venue}">
+                <a href="#/en-vivo" class="next-show-poster-link" aria-label="Ver detalles de ${show.title ?? show.venue}">
                   <img src="${show.poster}" alt="Afiche de ${show.title ?? show.venue}" class="next-show-poster" width="96" height="154" loading="lazy" />
                 </a>
               ` : ''}
@@ -34,7 +34,7 @@ export function renderNextShow({ title = 'Próximo <span class="text-reverb">con
                 <p class="next-show-venue">${venueSummary}</p>
                 ${show.price ? `<p class="next-show-price">${show.price}</p>` : ''}
               </div>
-              <a href="#/gira" class="btn btn-secondary btn-sm"><span>Ver la gira</span></a>
+              <a href="#/en-vivo" class="btn btn-secondary btn-sm"><span>Ver conciertos</span></a>
             </div>
           ` : `
             <p class="section-subtitle">Próximas fechas muy pronto.</p>
