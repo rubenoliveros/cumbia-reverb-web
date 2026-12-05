@@ -27,7 +27,7 @@ const track = (id, title, spotifyId, duration, cover) => ({
   links: { spotify: `https://open.spotify.com/track/${spotifyId}` }
 });
 
-const SANCOCHO_COVER = "/images/covers/official_cover.jpg";
+const SANCOCHO_COVER = "/images/covers/official_cover.webp";
 
 export const spotifyArtistId = "2QDEorhtmjmhWrFEItrp4i";
 

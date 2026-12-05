@@ -55,7 +55,7 @@ export const shows = [
     address: "Carrera 80 49F-25",
     lineup: ["Cumbia Reverb", "Los Mysters", "Wicked Bloom Cult"],
     price: "Preventa: 20K · Puerta: 25K",
-    poster: "/images/tour/la-ultima-del-ano-2026.jpg",
+    poster: "/images/tour/la-ultima-del-ano-2026.webp",
     status: "Confirmado",
     statusType: "success",
     ticketUrl: null,
@@ -72,7 +72,7 @@ export const shows = [
     time: "12 PM – 7 PM",
     city: "Medellín, Colombia",
     venue: "Parque Biblioteca La Quintana",
-    poster: "/images/tour/sonido-bestial-2026.jpg"
+    poster: "/images/tour/sonido-bestial-2026.webp"
   }),
   pastShow({
     id: "show-2026-09-19",
@@ -84,7 +84,7 @@ export const shows = [
     venue: "Café la 14",
     address: "Calle 19 #19-43",
     lineup: ["Cumbia Reverb"],
-    poster: "/images/tour/2026-09-19-noche-de-distorsion-sincelejo.jpg"
+    poster: "/images/tour/2026-09-19-noche-de-distorsion-sincelejo.webp"
   }),
   pastShow({
     id: "show-2026-08-28",
@@ -96,7 +96,7 @@ export const shows = [
     venue: "Club Libido",
     address: "Cr 57 # 30A-20 (Bajos del Cerro Nutibara)",
     lineup: ["Kandy", "Cumbia Reverb", "Chulos", "The Chemist"],
-    poster: "/images/tour/2026-08-28-noche-de-ruido-sudaca.jpg"
+    poster: "/images/tour/2026-08-28-noche-de-ruido-sudaca.webp"
   }),
   pastShow({
     id: "show-2026-07-24",
@@ -108,7 +108,7 @@ export const shows = [
     venue: "Ciudad Frecuencia",
     address: "Cra 68 #96-36 (Castilla)",
     lineup: ["Los Tinteros Alegres", "Cumbia Reverb", "Exterminio Total", "Mentes Dementes"],
-    poster: "/images/tour/2026-07-24-fiesta-de-40-level-up.jpg"
+    poster: "/images/tour/2026-07-24-fiesta-de-40-level-up.webp"
   }),
   pastShow({
     id: "show-2026-07-10",
@@ -120,7 +120,7 @@ export const shows = [
     venue: "Dopamina Rock-Bar · Sede Laureles",
     address: "Cl 44 # 80-31 (Laureles - Estadio)",
     lineup: ["Cumbia Reverb", "Los Abstemios", "Sin Frenos"],
-    poster: "/images/tour/2026-07-10-otro-toque-mas.jpg"
+    poster: "/images/tour/2026-07-10-otro-toque-mas.webp"
   }),
   pastShow({
     id: "show-2026-05-16",
@@ -132,7 +132,7 @@ export const shows = [
     venue: "Varsovia",
     address: "Calle 133 Sur # 48-16",
     lineup: ["Cumbia Reverb", "Los Perros Callejeros"],
-    poster: "/images/tour/2026-05-16-varsovia-perros-callejeros.jpg"
+    poster: "/images/tour/2026-05-16-varsovia-perros-callejeros.webp"
   }),
   pastShow({
     id: "show-2026-03-27",
@@ -144,7 +144,18 @@ export const shows = [
     venue: "El Granero Cervecero",
     address: "Calle 32C # 78-04",
     lineup: ["Cumbia Reverb", "Kandy"],
-    poster: "/images/tour/2026-03-27-cumbia-reverb-kandy.jpg"
+    poster: "/images/tour/2026-03-27-cumbia-reverb-kandy.webp"
+  }),
+  pastShow({
+    id: "show-2025-12-27",
+    title: "Rock N' Prado Fest II — Ruidos de la Montaña",
+    date: "27 DIC 2025",
+    rawDate: "2025-12-27",
+    time: "5:00 PM",
+    city: "San Antonio de Prado, Medellín",
+    venue: "Equinoccio Centro Cultura",
+    lineup: ["Gurdjieff", "Muscaria", "Dia D' Perroz", "Grimbash", "Sebras", "Chulos", "Soberbia", "Cumbia Reverb"],
+    poster: "/images/tour/2025-12-27-rock-n-prado-fest-ii.webp"
   }),
   pastShow({
     id: "show-2025-11-21",
@@ -155,7 +166,7 @@ export const shows = [
     city: "Medellín, Colombia",
     venue: "Bebop Bar",
     lineup: ["Devöre", "Cumbia Reverb", "Boca Censura", "Pragmasis"],
-    poster: "/images/tour/2025-11-21-el-principio-del-fin.jpg"
+    poster: "/images/tour/2025-11-21-el-principio-del-fin.webp"
   }),
   pastShow({
     id: "show-2025-09-12",
@@ -166,7 +177,7 @@ export const shows = [
     venue: "El Granero Cervecero",
     address: "Cerca a la Villa de Aburrá",
     lineup: ["Cumbia Reverb", "Los Abstemios", "Sin Frenos"],
-    poster: "/images/tour/2025-09-12-prendiendo-el-sancocho.jpg"
+    poster: "/images/tour/2025-09-12-prendiendo-el-sancocho.webp"
   }),
   pastShow({
     id: "show-2025-08-15",
@@ -178,7 +189,7 @@ export const shows = [
     venue: "El Granero Cervecero",
     address: "Calle 32C # 78-04 (3 cuadras abajo de la Villa)",
     lineup: ["Los Abstemios", "Cumbia Reverb"],
-    poster: "/images/tour/2025-08-15-granero-los-abstemios.jpg"
+    poster: "/images/tour/2025-08-15-granero-los-abstemios.webp"
   }),
   pastShow({
     id: "show-2024-07-27",
@@ -190,7 +201,7 @@ export const shows = [
     venue: "Bebop Gastro-Bar",
     address: "Cra 55 #65-87 (piso 2)",
     lineup: ["Cumbia Reverb", "Típicos Hombres Básicos"],
-    poster: "/images/tour/2024-07-27-subele-al-reverb.jpg"
+    poster: "/images/tour/2024-07-27-subele-al-reverb.webp"
   }),
   pastShow({
     id: "show-2024-06-27",
@@ -202,7 +213,7 @@ export const shows = [
     venue: "Barnaby Jones Bar",
     address: "Cr 42 # 33B Sur 60",
     lineup: ["Sleep After Dreams", "Cumbia Reverb", "Reveiler"],
-    poster: "/images/tour/2024-06-27-sesiones-barnaby-45.jpg"
+    poster: "/images/tour/2024-06-27-sesiones-barnaby-45.webp"
   }),
   pastShow({
     id: "show-2024-04-19",
@@ -214,7 +225,7 @@ export const shows = [
     venue: "Antares Bar",
     address: "Crra 78 41 Sur 16",
     lineup: ["Cumbia Reverb"],
-    poster: "/images/tour/2024-04-19-antares-bar.jpg"
+    poster: "/images/tour/2024-04-19-antares-bar.webp"
   }),
   pastShow({
     id: "show-2024-03-16",
@@ -225,7 +236,7 @@ export const shows = [
     city: "Caldas, Antioquia",
     venue: "Cll. 133 Sur entre Cra. 48 - 49",
     lineup: ["Cumbia Reverb", "2 Tone Brothers", "Cruda Realidad", "Uro", "Horda", "Brutal Aggression", "Los Muertos", "Perros Callejeros", "Osnepaes", "Stey"],
-    poster: "/images/tour/2024-03-16-perros-y-gatos-rockers.jpg"
+    poster: "/images/tour/2024-03-16-perros-y-gatos-rockers.webp"
   }),
   pastShow({
     id: "show-2024-03-08",
@@ -237,7 +248,7 @@ export const shows = [
     venue: "New Disorder",
     address: "Calle 51 #67B-82",
     lineup: ["Primavera Perdida", "Cumbia Reverb", "Pikez"],
-    poster: "/images/tour/2024-03-08-aquelarre-pal-aguante.jpg"
+    poster: "/images/tour/2024-03-08-aquelarre-pal-aguante.webp"
   }),
   pastShow({
     id: "show-2023-10-12",
@@ -249,7 +260,7 @@ export const shows = [
     venue: "Barnaby Jones Bar",
     address: "Cr 42 # 33B Sur 60",
     lineup: ["Sin Frenos", "Eztrato Zero", "Cumbia Reverb"],
-    poster: "/images/tour/2023-10-12-sesiones-barnaby-35.jpg"
+    poster: "/images/tour/2023-10-12-sesiones-barnaby-35.webp"
   }),
   pastShow({
     id: "show-2023-09-23",
@@ -261,7 +272,7 @@ export const shows = [
     venue: "Cultura Rock Bar",
     address: "Carrera 55 #65-87 (piso 2, frente al C.C. Aventura)",
     lineup: ["The Chemist", "Cumbia Reverb"],
-    poster: "/images/tour/2023-09-23-cultura-rock-the-chemist.jpg"
+    poster: "/images/tour/2023-09-23-cultura-rock-the-chemist.webp"
   })
 ];
 
