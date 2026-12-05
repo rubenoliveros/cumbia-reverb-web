@@ -158,6 +158,18 @@ export const shows = [
     poster: "/images/tour/2025-12-27-rock-n-prado-fest-ii.webp"
   }),
   pastShow({
+    id: "show-2025-12-05",
+    title: "Prendiendo la Papeleta",
+    date: "05 DIC 2025",
+    rawDate: "2025-12-05",
+    time: "8 PM",
+    city: "Medellín, Colombia",
+    venue: "Purple Bar Rock & Roll",
+    address: "Cra 65 # 104-35 (Castilla)",
+    lineup: ["Proxtatikoz", "Perros Callejeros", "Cumbia Reverb"],
+    poster: "/images/tour/2025-12-05-prendiendo-la-papeleta.webp"
+  }),
+  pastShow({
     id: "show-2025-11-21",
     title: "El Principio del Fin",
     date: "21 NOV 2025",
