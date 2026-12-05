@@ -70,12 +70,13 @@ export const featureRoutes = [
     children: albumRoutes
   },
   {
-    path: '/gira',
-    title: 'Gira',
-    menuLabel: 'Gira & Conciertos',
+    path: '/en-vivo',
+    title: 'En Vivo',
+    menuLabel: 'Conciertos & Toques',
     icon: '🎟️',
-    description: 'Próximas fechas, boletería y presentaciones en vivo.',
+    description: 'Próximas fechas en vivo y archivo de presentaciones.',
     group: 'main',
+    aliases: ['/gira', '/toques', '/conciertos'],
     legacyHash: 'gira',
     render: renderTourSection,
     init: initTourSection

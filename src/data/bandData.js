@@ -55,8 +55,8 @@ export const bandData = {
     heroBanner: null, // PENDIENTE: foto real de la banda (curar desde el Drive)
     logo: "/images/logo/logo-full.webp",       // logo completo (personaje + letras), fondo transparente
     logoText: "/images/logo/logo-letras.webp", // solo letras, fondo transparente
-    avatar: "/images/covers/official_avatar.jpg",
-    cover: "/images/covers/official_cover.jpg",
+    avatar: "/images/covers/official_avatar.webp",
+    cover: "/images/covers/official_cover.webp",
     favicon: "/favicon.svg"
   },
   // Franja "Síguenos" del Home (debajo del hero, antes de los integrantes).
@@ -70,9 +70,9 @@ export const bandData = {
     full: [LOREM, LOREM]
   },
   members: [
-    { id: "celta", name: "Celta", role: "Voz", country: "Colombia", flag: "🇨🇴", image: "/images/members/celta.jpg", bio: LOREM },
-    { id: "miguel", name: "Miguel", role: "Guitarra", country: "Colombia", flag: "🇨🇴", image: "/images/members/miguel.jpg", bio: LOREM },
-    { id: "matias", name: "Matías", role: "Bajo", country: "Argentina", flag: "🇦🇷", image: "/images/members/matias.jpg", bio: LOREM },
-    { id: "ruben", name: "Rubén", role: "Batería", country: "Venezuela", flag: "🇻🇪", image: "/images/members/ruben.jpg", bio: LOREM }
+    { id: "celta", name: "Celta", role: "Voz", country: "Colombia", flag: "🇨🇴", image: "/images/members/celta.webp", bio: LOREM },
+    { id: "miguel", name: "Miguel", role: "Guitarra", country: "Colombia", flag: "🇨🇴", image: "/images/members/miguel.webp", bio: LOREM },
+    { id: "matias", name: "Matías", role: "Bajo", country: "Argentina", flag: "🇦🇷", image: "/images/members/matias.webp", bio: LOREM },
+    { id: "ruben", name: "Rubén", role: "Batería", country: "Venezuela", flag: "🇻🇪", image: "/images/members/ruben.webp", bio: LOREM }
   ]
 };
