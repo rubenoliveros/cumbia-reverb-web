@@ -169,6 +169,17 @@ export const shows = [
     poster: "/images/tour/2025-11-21-el-principio-del-fin.webp"
   }),
   pastShow({
+    id: "show-2025-09-27",
+    title: "Lanzamiento de Sancocho Pa' Ratas",
+    date: "27 SEP 2025",
+    rawDate: "2025-09-27",
+    time: "9 PM",
+    city: "Caldas, Antioquia",
+    venue: "Varsovia Bar",
+    lineup: ["Cumbia Reverb", "Sebras"],
+    poster: "/images/tour/2025-09-27-lanzamiento-sancocho-pa-ratas.webp"
+  }),
+  pastShow({
     id: "show-2025-09-12",
     title: "Prendiendo el Sancocho",
     date: "12 SEP 2025",
@@ -190,6 +201,64 @@ export const shows = [
     address: "Calle 32C # 78-04 (3 cuadras abajo de la Villa)",
     lineup: ["Los Abstemios", "Cumbia Reverb"],
     poster: "/images/tour/2025-08-15-granero-los-abstemios.webp"
+  }),
+  pastShow({
+    id: "show-2025-04-25",
+    title: "Rock & Roll Eventos en Public House",
+    date: "25 ABR 2025",
+    rawDate: "2025-04-25",
+    time: "7:00 PM",
+    city: "Medellín, Colombia",
+    venue: "Public House",
+    address: "Transversal 39B #74B-20",
+    lineup: ["Cumbia Reverb", "Izalith", "Reveiler", "Lalo y la Llama al Viento", "Los Últimos"],
+    poster: "/images/tour/2025-04-25-public-house-rock-and-roll-eventos.webp"
+  }),
+  pastShow({
+    id: "show-2025-03-29",
+    title: "Súbile al Reverb",
+    date: "29 MAR 2025",
+    rawDate: "2025-03-29",
+    time: "7 PM",
+    city: "Medellín, Colombia",
+    venue: "Bebop Bar",
+    address: "Cra 55 #65-87 (piso 2)",
+    lineup: ["Cumbia Reverb", "The Chemist", "Mátame Si Puedes", "Boca Censura"],
+    poster: "/images/tour/2025-03-29-subile-al-reverb-bebop.webp"
+  }),
+  pastShow({
+    id: "show-2024-11-30",
+    title: "Pólvora de Mierda",
+    date: "30 NOV 2024",
+    rawDate: "2024-11-30",
+    city: "Caldas, Antioquia",
+    venue: "Varsovia Bar",
+    lineup: ["Cumbia Reverb", "Los Abstemios", "Urge"],
+    poster: "/images/tour/2024-11-30-polvora-de-mierda-varsovia.webp"
+  }),
+  pastShow({
+    id: "show-2024-11-21",
+    title: "Sesiones Barnaby · Rock Edición 51",
+    date: "21 NOV 2024",
+    rawDate: "2024-11-21",
+    time: "8 PM",
+    city: "Envigado, Antioquia",
+    venue: "Barnaby Jones Bar",
+    address: "Cr 42 # 33B Sur 60",
+    lineup: ["Velites", "3 Pedazos", "Cumbia Reverb"],
+    poster: "/images/tour/2024-11-21-sesiones-barnaby-51.webp"
+  }),
+  pastShow({
+    id: "show-2024-10-26",
+    title: "Fiesta de Punk Plancha y Disfraces",
+    date: "26 OCT 2024",
+    rawDate: "2024-10-26",
+    time: "7:00 PM",
+    city: "Medellín, Colombia",
+    venue: "Bantú",
+    address: "Calle 65 #55A-35 (piso 2, UdeA)",
+    lineup: ["Cumbia Reverb", "Secuestrados Estatales", "Vaho a Peste", "Hijo de Perrazo"],
+    poster: "/images/tour/2024-10-26-fiesta-punk-plancha-bantu.webp"
   }),
   pastShow({
     id: "show-2024-07-27",
@@ -251,6 +320,30 @@ export const shows = [
     poster: "/images/tour/2024-03-08-aquelarre-pal-aguante.webp"
   }),
   pastShow({
+    id: "show-2023-11-30",
+    title: "Dopamina Rock-Bar — Retroeventos",
+    date: "30 NOV 2023",
+    rawDate: "2023-11-30",
+    time: "9:00 PM",
+    city: "Medellín, Colombia",
+    venue: "Dopamina Rock-Bar · Sede Laureles",
+    address: "Calle 44 # 80-31",
+    lineup: ["Cumbia Reverb", "Oficio Milenario", "Eztrato Zero"],
+    poster: "/images/tour/2023-11-30-dopamina-retroeventos.webp"
+  }),
+  pastShow({
+    id: "show-2023-11-24",
+    title: "Rock & Roll Eventos en New Disorder",
+    date: "24 NOV 2023",
+    rawDate: "2023-11-24",
+    time: "7:00 PM",
+    city: "Medellín, Colombia",
+    venue: "New Disorder",
+    address: "Cl 51 #67B-82, Laureles",
+    lineup: ["Tonalidad Relativa", "La Corporación", "Halcón", "Viraje 180", "Aula 103", "Cumbia Reverb"],
+    poster: "/images/tour/2023-11-24-new-disorder-rock-and-roll-eventos.webp"
+  }),
+  pastShow({
     id: "show-2023-10-12",
     title: "Sesiones Barnaby · Rock Edición 35",
     date: "12 OCT 2023",
@@ -273,6 +366,29 @@ export const shows = [
     address: "Carrera 55 #65-87 (piso 2, frente al C.C. Aventura)",
     lineup: ["The Chemist", "Cumbia Reverb"],
     poster: "/images/tour/2023-09-23-cultura-rock-the-chemist.webp"
+  }),
+  pastShow({
+    id: "show-2023-05-04",
+    title: "Sesiones Barnaby · Rock Edición 30",
+    date: "04 MAY 2023",
+    rawDate: "2023-05-04",
+    time: "8 PM",
+    city: "Envigado, Antioquia",
+    venue: "Barnaby Jones Bar",
+    address: "Cr 42 # 33B Sur 60",
+    lineup: ["Vacío", "Salvia", "Cumbia Reverb"],
+    poster: "/images/tour/2023-05-04-sesiones-barnaby-30.webp"
+  }),
+  pastShow({
+    id: "show-2023-03-18",
+    title: "Varsovia Bar presenta Cumbia Reverb — Rock and Roll Latino",
+    date: "18 MAR 2023",
+    rawDate: "2023-03-18",
+    time: "9 PM",
+    city: "Caldas, Antioquia",
+    venue: "Varsovia Bar",
+    lineup: ["Cumbia Reverb"],
+    poster: "/images/tour/2023-03-18-varsovia-rock-and-roll-latino.webp"
   })
 ];
 
