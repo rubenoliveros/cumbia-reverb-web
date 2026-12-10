@@ -1599,6 +1599,42 @@
   outline: none;
 }
 
+.booking-copy-row {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.booking-copy-btn {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-subtle);
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.booking-copy-btn:hover {
+  color: var(--color-rayo);
+  border-color: var(--color-border-glow-rayo);
+}
+
+.booking-copy-btn:focus-visible {
+  color: var(--color-rayo);
+  border-color: var(--color-rayo);
+  outline: 2px solid var(--color-rayo);
+  outline-offset: 2px;
+}
+
 /* Toast */
 .toast-notice {
   position: fixed;
@@ -1722,6 +1758,23 @@
   color: var(--color-text-dim);
   flex-wrap: wrap;
   gap: 16px;
+}
+
+.footer-bottom-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.footer-legal-link {
+  color: var(--color-text-muted);
+  transition: color var(--transition-fast);
+}
+
+.footer-legal-link:hover,
+.footer-legal-link:focus-visible {
+  color: var(--color-rayo);
 }
 
 /* --- Animations --- */

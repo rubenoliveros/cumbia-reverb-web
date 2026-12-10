@@ -20,7 +20,7 @@ export function renderBookingModal() {
         <form id="bookingForm">
           <div class="form-group">
             <label class="form-label" for="bookingEventName">Nombre del Evento o Festival *</label>
-            <input type="text" id="bookingEventName" class="form-control" placeholder="Ej: Festival Selva Viva 2025" required />
+            <input type="text" id="bookingEventName" class="form-control" placeholder="Ej: Festival Selva Viva" required />
           </div>
 
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
@@ -79,6 +79,13 @@ export function renderBookingModal() {
               <span>Enviar por Correo</span>
             </button>
           </div>
+
+          <div class="booking-copy-row">
+            <span>¿Sin app de correo configurada?</span>
+            <button type="button" class="booking-copy-btn" id="copyBookingEmailBtn">
+              Copiar ${bandData.social.email}
+            </button>
+          </div>
         </form>
       </div>
     </div>
@@ -87,15 +94,30 @@ export function renderBookingModal() {
 
 export function initBookingModal() {
   const modal = document.getElementById('bookingModal');
+  const form = document.getElementById('bookingForm');
   const closeBtn = document.getElementById('closeBookingModalBtn');
   const sendWhatsappBtn = document.getElementById('sendBookingWhatsappBtn');
   const sendEmailBtn = document.getElementById('sendBookingEmailBtn');
+  const copyEmailBtn = document.getElementById('copyBookingEmailBtn');
 
   const closeModal = () => modal?.classList.remove('open');
+
+  let toastTimer = null;
+  function showToast(message) {
+    const toast = document.getElementById('globalToast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+  }
 
   closeBtn?.addEventListener('click', closeModal);
   modal?.addEventListener('click', (e) => {
     if (e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('open')) closeModal();
   });
 
   function getFormData() {
@@ -111,6 +133,7 @@ export function initBookingModal() {
   }
 
   sendWhatsappBtn?.addEventListener('click', () => {
+    if (form && !form.reportValidity()) return;
     const data = getFormData();
     const text = `¡Hola Cumbia Reverb! 🎸🌴 Deseo cotizar una fecha con la banda:\n\n• Evento: ${data.eventName}\n• Tipo: ${data.type}\n• Ciudad/País: ${data.city}\n• Fecha tentativa: ${data.date}\n• Contacto: ${data.contact} (${data.phone})\n• Notas: ${data.message}\n\nQuedo atento a disponibilidad y propuesta económica. ¡Gracias!`;
 
@@ -120,11 +143,35 @@ export function initBookingModal() {
   });
 
   sendEmailBtn?.addEventListener('click', () => {
+    if (form && !form.reportValidity()) return;
     const data = getFormData();
     const subject = encodeURIComponent(`Solicitud de Concierto: ${data.eventName} (${data.city})`);
     const body = encodeURIComponent(`Estimado equipo de Cumbia Reverb,\n\nMe pongo en contacto para solicitar disponibilidad y cotización para el siguiente evento:\n\nEvento: ${data.eventName}\nTipo: ${data.type}\nCiudad/País: ${data.city}\nFecha: ${data.date}\nContacto: ${data.contact}\nTeléfono: ${data.phone}\n\nDetalles adicionales:\n${data.message}\n\nSaludos cordiales,\n${data.contact}`);
 
     window.location.href = `mailto:${bandData.social.email}?subject=${subject}&body=${body}`;
     closeModal();
+  });
+
+  copyEmailBtn?.addEventListener('click', async () => {
+    const email = bandData.social.email;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(email);
+      } else {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = email;
+        tempInput.setAttribute('readonly', '');
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        const copied = document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        if (!copied) throw new Error('execCommand copy failed');
+      }
+      showToast(`Correo copiado: ${email}`);
+    } catch {
+      showToast(`Copia manualmente: ${email}`);
+    }
   });
 }

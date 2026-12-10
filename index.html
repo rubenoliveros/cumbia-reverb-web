@@ -12,9 +12,15 @@
   <meta name="keywords" content="Cumbia Reverb, Rocanrol Sudaca, Cumbia, Medellín, Booking Festivales" />
   <meta name="author" content="Cumbia Reverb" />
   <meta name="theme-color" content="#0b0b0c" />
+  <link rel="canonical" href="https://cumbiareverb.com/" />
 
-  <!-- Favicon -->
+  <!-- Favicon & PWA Icons -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <!-- Preload LCP logo -->
+  <link rel="preload" as="image" href="/images/logo/logo-full.webp" fetchpriority="high" />
 
   <!-- Google Fonts: Syne (Headings) & Plus Jakarta Sans (Body) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -23,60 +29,78 @@
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="music.musician" />
+  <meta property="og:site_name" content="Cumbia Reverb" />
+  <meta property="og:locale" content="es_CO" />
   <meta property="og:url" content="https://cumbiareverb.com/" />
   <meta property="og:title" content="Cumbia Reverb | Sitio Oficial — Puro Rocanrol Sudaca" />
   <meta property="og:description" content="Sitio oficial de Cumbia Reverb, banda de Medellín, Colombia, con músicos de Colombia, Argentina y Venezuela. Escucha nuestra música y cotiza presentaciones." />
   <meta property="og:image" content="https://cumbiareverb.com/images/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Cumbia Reverb — Puro Rocanrol Sudaca desde Medellín, Colombia" />
 
   <!-- Twitter Cards -->
-  <meta property="twitter:card" content="summary_large_image" />
-  <meta property="twitter:url" content="https://cumbiareverb.com/" />
-  <meta property="twitter:title" content="Cumbia Reverb | Sitio Oficial" />
-  <meta property="twitter:description" content="Sitio oficial de Cumbia Reverb, banda de Medellín, Colombia, con músicos de Colombia, Argentina y Venezuela. Escucha nuestra música y cotiza presentaciones." />
-  <meta property="twitter:image" content="https://cumbiareverb.com/images/og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://cumbiareverb.com/" />
+  <meta name="twitter:title" content="Cumbia Reverb | Sitio Oficial" />
+  <meta name="twitter:description" content="Sitio oficial de Cumbia Reverb, banda de Medellín, Colombia, con músicos de Colombia, Argentina y Venezuela. Escucha nuestra música y cotiza presentaciones." />
+  <meta name="twitter:image" content="https://cumbiareverb.com/images/og-image.jpg" />
 
-  <!-- Structured Data: Schema.org MusicGroup -->
+  <!-- Structured Data: Schema.org WebSite + MusicGroup -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "MusicGroup",
-    "name": "Cumbia Reverb",
-    "url": "https://cumbiareverb.com",
-    "logo": "https://cumbiareverb.com/images/logo/logo-full.png",
-    "image": "https://cumbiareverb.com/images/og-image.jpg",
-    "description": "Banda de Medellín, Colombia, con músicos de Colombia, Argentina y Venezuela.",
-    "foundingLocation": { "@type": "Place", "name": "Medellín, Colombia" },
-    "sameAs": [
-      "https://open.spotify.com/artist/2QDEorhtmjmhWrFEItrp4i",
-      "https://www.instagram.com/cumbia_reverb/",
-      "https://www.tiktok.com/@reverb.cumbia"
-    ],
-    "member": [
-      { "@type": "Person", "name": "Celta", "roleName": "Voz" },
-      { "@type": "Person", "name": "Miguel", "roleName": "Guitarra" },
-      { "@type": "Person", "name": "Matías", "roleName": "Bajo" },
-      { "@type": "Person", "name": "Rubén", "roleName": "Batería" }
-    ],
-    "album": {
-      "@type": "MusicAlbum",
-      "name": "Sancocho Pa' Ratas",
-      "url": "https://open.spotify.com/album/4QuTFlEuHSPElog6YmUZxb",
-      "numTracks": 12,
-      "track": [
-        { "@type": "MusicRecording", "name": "Si Era Tan Listo" },
-        { "@type": "MusicRecording", "name": "Fuego Rojo" },
-        { "@type": "MusicRecording", "name": "La Araña" },
-        { "@type": "MusicRecording", "name": "Presunto Persecuto" },
-        { "@type": "MusicRecording", "name": "Surfeando en la Nieve" },
-        { "@type": "MusicRecording", "name": "Ana Funk (Cenizas de un Recuerdo)" },
-        { "@type": "MusicRecording", "name": "Cumbia Reverb" },
-        { "@type": "MusicRecording", "name": "El Bazuko" },
-        { "@type": "MusicRecording", "name": "Primavera Fria" },
-        { "@type": "MusicRecording", "name": "Ciudad Sin Luz" },
-        { "@type": "MusicRecording", "name": "De Malas" },
-        { "@type": "MusicRecording", "name": "El Fin del Mundo" }
-      ]
-    }
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://cumbiareverb.com/#website",
+        "name": "Cumbia Reverb",
+        "url": "https://cumbiareverb.com/",
+        "inLanguage": "es-CO",
+        "publisher": { "@id": "https://cumbiareverb.com/#band" }
+      },
+      {
+        "@type": "MusicGroup",
+        "@id": "https://cumbiareverb.com/#band",
+        "name": "Cumbia Reverb",
+        "url": "https://cumbiareverb.com",
+        "logo": "https://cumbiareverb.com/images/logo/logo-full.png",
+        "image": "https://cumbiareverb.com/images/og-image.jpg",
+        "description": "Banda de Medellín, Colombia, con músicos de Colombia, Argentina y Venezuela.",
+        "foundingLocation": { "@type": "Place", "name": "Medellín, Colombia" },
+        "sameAs": [
+          "https://open.spotify.com/artist/2QDEorhtmjmhWrFEItrp4i",
+          "https://www.instagram.com/cumbia_reverb/",
+          "https://www.tiktok.com/@reverb.cumbia"
+        ],
+        "member": [
+          { "@type": "Person", "name": "Celta", "roleName": "Voz" },
+          { "@type": "Person", "name": "Miguel", "roleName": "Guitarra" },
+          { "@type": "Person", "name": "Matías", "roleName": "Bajo" },
+          { "@type": "Person", "name": "Rubén", "roleName": "Batería" }
+        ],
+        "album": {
+          "@type": "MusicAlbum",
+          "name": "Sancocho Pa' Ratas",
+          "url": "https://open.spotify.com/album/4QuTFlEuHSPElog6YmUZxb",
+          "numTracks": 12,
+          "track": [
+            { "@type": "MusicRecording", "name": "Si Era Tan Listo" },
+            { "@type": "MusicRecording", "name": "Fuego Rojo" },
+            { "@type": "MusicRecording", "name": "La Araña" },
+            { "@type": "MusicRecording", "name": "Presunto Persecuto" },
+            { "@type": "MusicRecording", "name": "Surfeando en la Nieve" },
+            { "@type": "MusicRecording", "name": "Ana Funk (Cenizas de un Recuerdo)" },
+            { "@type": "MusicRecording", "name": "Cumbia Reverb" },
+            { "@type": "MusicRecording", "name": "El Bazuko" },
+            { "@type": "MusicRecording", "name": "Primavera Fria" },
+            { "@type": "MusicRecording", "name": "Ciudad Sin Luz" },
+            { "@type": "MusicRecording", "name": "De Malas" },
+            { "@type": "MusicRecording", "name": "El Fin del Mundo" }
+          ]
+        }
+      }
+    ]
   }
   </script>
 </head>

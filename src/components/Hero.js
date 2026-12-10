@@ -52,7 +52,7 @@ export function initHeroCanvas() {
   if (!canvas) return;
 
   const ctx = canvas.getContext('2d');
-  let animationId;
+  let animationId = null;
   let width, height;
   let phase = 0;
   // Colores de la paleta (PALETA.md), leídos de los tokens CSS
@@ -93,11 +93,8 @@ export function initHeroCanvas() {
   function resize() {
     width = canvas.width = window.innerWidth;
     height = canvas.height = window.innerHeight;
-    if (prefersReducedMotion) drawFrame();
+    if (prefersReducedMotion || document.hidden) drawFrame();
   }
-
-  window.addEventListener('resize', resize);
-  resize();
 
   function animate() {
     drawFrame();
@@ -105,7 +102,29 @@ export function initHeroCanvas() {
     animationId = requestAnimationFrame(animate);
   }
 
-  if (!prefersReducedMotion) animate();
+  function start() {
+    if (prefersReducedMotion || document.hidden || animationId !== null) return;
+    animationId = requestAnimationFrame(animate);
+  }
+
+  function stop() {
+    if (animationId === null) return;
+    cancelAnimationFrame(animationId);
+    animationId = null;
+  }
+
+  function onVisibilityChange() {
+    if (document.hidden) {
+      stop();
+    } else {
+      start();
+    }
+  }
+
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  resize();
+  start();
 
   // Button actions
   document.getElementById('heroBookingTrigger')?.addEventListener('click', () => {
@@ -113,7 +132,8 @@ export function initHeroCanvas() {
   });
 
   return () => {
-    if (animationId) cancelAnimationFrame(animationId);
+    stop();
     window.removeEventListener('resize', resize);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
   };
 }

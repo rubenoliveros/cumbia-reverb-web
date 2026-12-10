@@ -3,7 +3,8 @@
   "name": "cumbia-reverb-web",
   "compatibility_date": "2026-10-01",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "not_found_handling": "404-page"
   },
   // Sin código de servidor: solo archivos estáticos. Los headers de seguridad están en public/_headers.
   "routes": [

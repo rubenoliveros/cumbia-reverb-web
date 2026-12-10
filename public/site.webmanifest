@@ -1,0 +1,22 @@
+{
+  "name": "Cumbia Reverb",
+  "short_name": "Cumbia Reverb",
+  "description": "Sitio oficial de Cumbia Reverb — Puro Rocanrol Sudaca desde Medellín, Colombia.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0b0c",
+  "theme_color": "#0b0b0c",
+  "lang": "es-CO",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/logo/logo-full.png",
+      "sizes": "512x509",
+      "type": "image/png"
+    }
+  ]
+}

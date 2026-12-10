@@ -4,6 +4,8 @@
 
 const BASE_TITLE = document.title;
 const BAND_NAME = 'Cumbia Reverb';
+const metaDescription = document.querySelector('meta[name="description"]');
+const BASE_DESCRIPTION = metaDescription?.getAttribute('content') ?? '';
 
 export function startRouter({ routes, outlet }) {
   let cleanup = null;
@@ -40,6 +42,12 @@ export function startRouter({ routes, outlet }) {
     if (typeof result === 'function') cleanup = result;
 
     document.title = isHome ? BASE_TITLE : `${route.title} | ${BAND_NAME}`;
+    if (metaDescription) {
+      metaDescription.setAttribute(
+        'content',
+        isHome ? BASE_DESCRIPTION : (route.metaDescription ?? route.description ?? BASE_DESCRIPTION)
+      );
+    }
 
     document.querySelectorAll('[data-route-link]').forEach(link => {
       const linkPath = link.getAttribute('data-route-link');

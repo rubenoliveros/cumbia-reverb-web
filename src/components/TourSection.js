@@ -25,7 +25,7 @@ function renderUpcomingCard(show) {
     <article class="tour-card${show.poster ? ' tour-card-with-poster' : ''}" id="${show.id}">
       ${show.poster ? `
         <button type="button" class="tour-poster-trigger" data-lightbox-src="${show.poster}" data-lightbox-alt="Afiche de ${show.title ?? show.venue}" aria-label="Ver afiche completo de ${show.title ?? show.venue}">
-          <img src="${show.poster}" alt="Afiche de ${show.title ?? show.venue}" class="tour-poster-thumb" width="160" height="256" loading="lazy" />
+          <img src="${show.poster}" alt="Afiche de ${show.title ?? show.venue}" class="tour-poster-thumb" width="160" height="256" loading="lazy" decoding="async" />
           <span class="tour-poster-zoom">Ver afiche</span>
         </button>
       ` : ''}
@@ -71,7 +71,7 @@ function renderPastCard(show) {
     <article class="past-show-card${show.poster ? ' past-show-card-with-poster' : ''}" id="${show.id}">
       ${show.poster ? `
         <button type="button" class="tour-poster-trigger past-show-poster-trigger" data-lightbox-src="${show.poster}" data-lightbox-alt="Afiche de ${show.title ?? show.venue}" aria-label="Ver afiche completo de ${show.title ?? show.venue}">
-          <img src="${show.poster}" alt="Afiche de ${show.title ?? show.venue}" class="tour-poster-thumb" width="120" height="154" loading="lazy" />
+          <img src="${show.poster}" alt="Afiche de ${show.title ?? show.venue}" class="tour-poster-thumb" width="120" height="154" loading="lazy" decoding="async" />
           <span class="tour-poster-zoom">Ver afiche</span>
         </button>
       ` : ''}
@@ -106,7 +106,7 @@ function renderPastCard(show) {
               const alt = typeof photo === 'string' ? `Foto ${idx + 1} de ${show.title ?? show.venue}` : (photo.alt || `Foto ${idx + 1}`);
               return `
                 <button type="button" class="past-photo-btn" data-lightbox-src="${src}" data-lightbox-alt="${alt}">
-                  <img src="${src}" alt="${alt}" loading="lazy" />
+                  <img src="${src}" alt="${alt}" loading="lazy" decoding="async" />
                 </button>
               `;
             }).join('')}

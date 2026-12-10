@@ -25,7 +25,7 @@ export function renderMembersSection() {
           ${bandData.members.map(member => `
             <article class="member-card" id="member-${member.id}">
               <div class="member-photo-wrap">
-                <img src="${member.image}" alt="${member.name} - ${member.role}" class="member-photo" loading="lazy" />
+                <img src="${member.image}" alt="${member.name} - ${member.role}" class="member-photo" width="${member.width ?? 682}" height="${member.height ?? 1024}" loading="lazy" decoding="async" />
                 <div class="member-photo-overlay"></div>
                 
                 <div class="member-flag-badge">
