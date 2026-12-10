@@ -70,9 +70,9 @@ export const bandData = {
     full: [LOREM, LOREM]
   },
   members: [
-    { id: "celta", name: "Celta", role: "Voz", country: "Colombia", flag: "🇨🇴", image: "/images/members/celta.webp", bio: LOREM },
-    { id: "miguel", name: "Miguel", role: "Guitarra", country: "Colombia", flag: "🇨🇴", image: "/images/members/miguel.webp", bio: LOREM },
-    { id: "matias", name: "Matías", role: "Bajo", country: "Argentina", flag: "🇦🇷", image: "/images/members/matias.webp", bio: LOREM },
-    { id: "ruben", name: "Rubén", role: "Batería", country: "Venezuela", flag: "🇻🇪", image: "/images/members/ruben.webp", bio: LOREM }
+    { id: "celta", name: "Celta", role: "Voz", country: "Colombia", flag: "🇨🇴", image: "/images/members/celta.webp", width: 682, height: 1024, bio: LOREM },
+    { id: "miguel", name: "Miguel", role: "Guitarra", country: "Colombia", flag: "🇨🇴", image: "/images/members/miguel.webp", width: 682, height: 1024, bio: LOREM },
+    { id: "matias", name: "Matías", role: "Bajo", country: "Argentina", flag: "🇦🇷", image: "/images/members/matias.webp", width: 787, height: 1024, bio: LOREM },
+    { id: "ruben", name: "Rubén", role: "Batería", country: "Venezuela", flag: "🇻🇪", image: "/images/members/ruben.webp", width: 682, height: 1024, bio: LOREM }
   ]
 };

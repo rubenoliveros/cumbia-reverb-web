@@ -25,6 +25,7 @@ import { renderBandPage, initBandPage } from './pages/BandPage.js';
 import { albums, albumPath, albumMeta } from './data/musicData.js';
 import { renderTourSection, initTourSection } from './components/TourSection.js';
 import { renderContactSection, initContactSection } from './components/ContactSection.js';
+import { renderPrivacyPage } from './pages/PrivacyPage.js';
 
 export const homeRoute = {
   path: '/',
@@ -41,6 +42,7 @@ const albumRoutes = albums.map(album => ({
   menuLabel: album.title,
   image: album.cover,
   meta: albumMeta(album),
+  metaDescription: `${album.title} de Cumbia Reverb (${albumMeta(album)}). Escucha el disco y consulta el tracklist oficial.`,
   aliases: album.aliases,
   legacyHash: album.legacyHash,
   render: () => renderAlbumPage(album),
@@ -97,4 +99,11 @@ export const featureRoutes = [
   // importar su componente y agrega su entrada aquí.
 ];
 
-export const routes = [homeRoute, ...featureRoutes.flatMap(r => [r, ...(r.children ?? [])])];
+const privacyRoute = {
+  path: '/privacidad',
+  title: 'Aviso de Privacidad',
+  description: 'Aviso de Privacidad de Cumbia Reverb: uso de datos de contacto, servicios de terceros y derechos bajo la Ley 1581 de 2012.',
+  render: renderPrivacyPage
+};
+
+export const routes = [homeRoute, ...featureRoutes.flatMap(r => [r, ...(r.children ?? [])]), privacyRoute];

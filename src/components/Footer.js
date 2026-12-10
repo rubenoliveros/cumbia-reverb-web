@@ -56,8 +56,10 @@ export function renderFooter() {
         <div>
           © ${currentYear} ${bandData.name}. Todos los derechos reservados.
         </div>
-        <div>
-          Sitio Oficial en <strong style="color: var(--color-rayo);">${bandData.officialUrl.replace('https://', '')}</strong>
+        <div class="footer-bottom-right">
+          <a href="#/privacidad" class="footer-legal-link">Aviso de privacidad</a>
+          <span aria-hidden="true">·</span>
+          <span>Sitio Oficial en <strong style="color: var(--color-rayo);">${bandData.officialUrl.replace('https://', '')}</strong></span>
         </div>
       </div>
     </footer>

@@ -4,10 +4,12 @@
 //   2. Assets: valida que rutas /images/, /audio/, /docs/ y /favicon* en src/data/ existan en public/.
 //   3. Preview ↔ Headers: valida coherencia entre siteConfig.preview.enabled y X-Robots-Tag en public/_headers.
 //   4. Schema.org: valida que el JSON-LD en index.html sea JSON válido.
-//   5. Build: ejecuta `vite build` (omitir con `--fast` para hooks ultrarrápidos).
+//   5. Archivos de lanzamiento y SEO: robots.txt, sitemap.xml, 404.html, iconos y meta tags.
+//   6. Secretos y HTTP inseguro: escanea src/ y public/ contra claves o enlaces http://.
+//   7. Build: ejecuta `vite build` (omitir con `--fast` para hooks ultrarrápidos).
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { extname, join, relative, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -124,7 +126,92 @@ function checkJsonLd() {
   }
 }
 
-// 5. Build de Vite (omitido en modo --fast)
+// 5. Archivos de lanzamiento y SEO base
+function checkLaunchFilesAndSeo() {
+  const requiredPublicFiles = [
+    'robots.txt',
+    'sitemap.xml',
+    '404.html',
+    'apple-touch-icon.png',
+    'site.webmanifest',
+    '_redirects'
+  ];
+
+  for (const file of requiredPublicFiles) {
+    if (!existsSync(join(ROOT, 'public', file))) {
+      errors.push(`public/${file} — Archivo requerido de lanzamiento no encontrado.`);
+    }
+  }
+
+  const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
+  if (!/<link\s+[^>]*rel=["']canonical["']/i.test(html)) {
+    errors.push('index.html — Falta <link rel="canonical" ...>.');
+  }
+  if (!/<meta\s+[^>]*name=["']twitter:card["']/i.test(html)) {
+    errors.push('index.html — Falta <meta name="twitter:card" ...>.');
+  }
+}
+
+// 6. Escaneo de secretos accidentales y URLs http:// inseguras
+const TEXT_EXTENSIONS = new Set([
+  '.js', '.mjs', '.css', '.html', '.json', '.xml', '.txt', '.webmanifest', '.svg'
+]);
+const TEXT_FILENAMES = new Set(['_headers', '_redirects']);
+
+const SECRET_PATTERNS = [
+  { name: 'AWS Access Key', regex: /\bAKIA[0-9A-Z]{16}\b/ },
+  { name: 'Clave privada', regex: /-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/ },
+  { name: 'Stripe Secret Key', regex: /\bsk_(?:live|test)_[0-9a-zA-Z]{16,}\b/ },
+  { name: 'GitHub Token', regex: /\bgh[pousr]_[A-Za-z0-9_]{20,}\b/ },
+  { name: 'Slack Token', regex: /\bxox[baprs]-[0-9A-Za-z-]{10,}\b/ },
+  { name: 'Google API Key', regex: /\bAIza[0-9A-Za-z\-_]{35}\b/ }
+];
+
+const ALLOWED_HTTP_PREFIXES = [
+  'http://www.w3.org/',
+  'http://www.sitemaps.org/',
+  'http://localhost',
+  'http://127.0.0.1'
+];
+
+function collectTextFiles(dir) {
+  const results = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...collectTextFiles(fullPath));
+    } else if (TEXT_FILENAMES.has(entry.name) || TEXT_EXTENSIONS.has(extname(entry.name).toLowerCase())) {
+      results.push(fullPath);
+    }
+  }
+  return results;
+}
+
+function checkSecretsAndInsecureHttp() {
+  const rootsToScan = [join(ROOT, 'src'), join(ROOT, 'public')];
+  const files = rootsToScan.flatMap(dir => (existsSync(dir) ? collectTextFiles(dir) : []));
+
+  for (const filePath of files) {
+    const relPath = relative(ROOT, filePath).replace(/\\/g, '/');
+    const content = readFileSync(filePath, 'utf8');
+
+    for (const pattern of SECRET_PATTERNS) {
+      if (pattern.regex.test(content)) {
+        errors.push(`${relPath} — Posible secreto expuesto (${pattern.name}).`);
+      }
+    }
+
+    for (const m of content.matchAll(/\bhttp:\/\/[^\s"'<>)]+/gi)) {
+      const url = m[0];
+      const allowed = ALLOWED_HTTP_PREFIXES.some(prefix => url.toLowerCase().startsWith(prefix));
+      if (!allowed) {
+        errors.push(`${relPath} — URL HTTP insegura detectada: "${url}" (usa https://).`);
+      }
+    }
+  }
+}
+
+// 7. Build de Vite (omitido en modo --fast)
 function checkBuild() {
   if (FAST) return;
   const viteBin = join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js');
@@ -144,6 +231,8 @@ checkPalette();
 checkDataAssets();
 await checkPreviewAndHeaders();
 checkJsonLd();
+checkLaunchFilesAndSeo();
+checkSecretsAndInsecureHttp();
 checkBuild();
 
 if (errors.length > 0) {
@@ -152,5 +241,5 @@ if (errors.length > 0) {
 }
 
 console.log(FAST
-  ? '✅ check:fast OK (paleta, assets, preview/headers y JSON-LD).'
-  : '✅ check OK (paleta, assets, preview/headers, JSON-LD y vite build).');
+  ? '✅ check:fast OK (paleta, assets, preview/headers, JSON-LD, SEO y secretos).'
+  : '✅ check OK (paleta, assets, preview/headers, JSON-LD, SEO, secretos y vite build).');
