@@ -3,6 +3,7 @@
 
 import { bandData } from '../data/bandData.js';
 import { renderSocialLinks } from './socialIcons.js';
+import { renderContactSwitcher } from '../pages/ContactProposalsPage.js';
 
 const whatsappUrl = (text) =>
   `https://wa.me/${bandData.social.whatsappNumber}?text=${encodeURIComponent(text)}`;
@@ -13,6 +14,8 @@ export function renderContactSection() {
       <div class="ambient-glow ambient-magenta"></div>
 
       <div class="container" style="position: relative; z-index: 2;">
+        ${renderContactSwitcher('actual')}
+
         <div class="section-header">
           <span class="section-tag">CONTACTO</span>
           <h2 class="section-title">

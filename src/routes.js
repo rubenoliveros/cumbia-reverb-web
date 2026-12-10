@@ -26,6 +26,12 @@ import { albums, albumPath, albumMeta } from './data/musicData.js';
 import { renderTourSection, initTourSection } from './components/TourSection.js';
 import { renderContactSection, initContactSection } from './components/ContactSection.js';
 import { renderPrivacyPage } from './pages/PrivacyPage.js';
+import {
+  renderContactProposalA,
+  renderContactProposalB,
+  renderContactProposalC,
+  initContactProposalPage
+} from './pages/ContactProposalsPage.js';
 
 export const homeRoute = {
   path: '/',
@@ -106,4 +112,33 @@ const privacyRoute = {
   render: renderPrivacyPage
 };
 
-export const routes = [homeRoute, ...featureRoutes.flatMap(r => [r, ...(r.children ?? [])]), privacyRoute];
+const previewContactRoutes = [
+  {
+    path: '/contacto-a',
+    title: 'Contacto · Propuesta A',
+    description: 'Propuesta A de contacto para festivales, giras, comunidad y prensa.',
+    render: renderContactProposalA,
+    init: initContactProposalPage
+  },
+  {
+    path: '/contacto-b',
+    title: 'Contacto · Propuesta B',
+    description: 'Propuesta B de contacto para festivales, giras, comunidad y prensa.',
+    render: renderContactProposalB,
+    init: initContactProposalPage
+  },
+  {
+    path: '/contacto-c',
+    title: 'Contacto · Propuesta C',
+    description: 'Propuesta C de contacto para festivales, giras, comunidad y prensa.',
+    render: renderContactProposalC,
+    init: initContactProposalPage
+  }
+];
+
+export const routes = [
+  homeRoute,
+  ...featureRoutes.flatMap(r => [r, ...(r.children ?? [])]),
+  privacyRoute,
+  ...previewContactRoutes
+];

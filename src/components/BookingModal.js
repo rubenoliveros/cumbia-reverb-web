@@ -12,17 +12,17 @@ export function renderBookingModal() {
         <button class="modal-close-btn" id="closeBookingModalBtn" type="button" aria-label="Cerrar">&times;</button>
 
         <div class="booking-header">
-          <span class="badge badge-cromo">BOOKING & CONTACTO</span>
-          <h3 class="booking-title" id="bookingModalTitle">Contáctanos</h3>
+          <span class="badge badge-cromo">BOOKING &amp; PRODUCCIÓN</span>
+          <h3 class="booking-title" id="bookingModalTitle">Cuéntanos qué escenario estás armando</h3>
           <p class="booking-subtitle">
-            Lleva a Cumbia Reverb a tu festival, sala de conciertos o evento. Completa los datos y te respondemos directo desde ${bandData.location}.
+            Festivales, salas de conciertos, giras compartidas, eventos culturales y producciones de marca. Déjanos los datos clave y te respondemos directo desde ${bandData.location}.
           </p>
         </div>
 
         <form id="bookingForm" autocomplete="on">
           <div class="form-group">
             <label class="form-label" for="bookingEventName">Nombre del Evento o Festival *</label>
-            <input type="text" id="bookingEventName" name="eventName" class="form-control" placeholder="Ej: Festival Selva Viva" required />
+            <input type="text" id="bookingEventName" name="eventName" class="form-control" placeholder="Ej: Festival Selva Viva / Gira Nacional" required />
           </div>
 
           <div class="booking-grid-2">
@@ -41,11 +41,11 @@ export function renderBookingModal() {
             <div class="form-group">
               <label class="form-label" for="bookingType">Tipo de Evento *</label>
               <select id="bookingType" name="eventType" class="form-control">
-                <option value="Festival de Música">Festival al Aire Libre / Masivo</option>
-                <option value="Sala de Conciertos / Club">Sala de Conciertos / Club Nocturno</option>
-                <option value="Evento Cultural / Institucional">Evento Cultural o Universitario</option>
-                <option value="Evento de Empresa">Evento de Empresa</option>
-                <option value="Otro Formato">Otro Formato</option>
+                <option value="Festival al Aire Libre / Masivo">Festival al Aire Libre / Masivo</option>
+                <option value="Sala de Conciertos / Teatro">Sala de Conciertos / Teatro</option>
+                <option value="Gira / Fecha Compartida">Gira / Fecha Compartida</option>
+                <option value="Evento Cultural o Universitario">Evento Cultural o Universitario</option>
+                <option value="Evento Corporativo / de Marca">Evento Corporativo / de Marca</option>
               </select>
             </div>
 
@@ -69,7 +69,7 @@ export function renderBookingModal() {
 
           <div class="form-group">
             <label class="form-label" for="bookingMessage">Detalles Adicionales / Requerimientos</label>
-            <textarea id="bookingMessage" name="message" class="form-control" rows="2" placeholder="Aforo estimado, rider disponible, horarios..."></textarea>
+            <textarea id="bookingMessage" name="message" class="form-control" rows="2" placeholder="Aforo estimado, escenario y rider técnico disponible, cartel, horarios..."></textarea>
           </div>
 
           <div class="booking-turnstile-wrap">
@@ -88,7 +88,7 @@ export function renderBookingModal() {
             </button>` : ''}
 
             <button type="submit" class="btn btn-primary" id="submitBookingBtn" style="flex: 1;">
-              <span>Enviar solicitud</span>
+              <span>Enviar propuesta</span>
             </button>
           </div>
 
@@ -237,7 +237,7 @@ export function initBookingModal() {
       setFeedback('Error de conexión. Puedes usar "Abrir en Gmail" o copiar el correo.');
     } finally {
       if (submitBtn) submitBtn.disabled = false;
-      if (submitLabel) submitLabel.textContent = 'Enviar solicitud';
+      if (submitLabel) submitLabel.textContent = 'Enviar propuesta';
       bookingToken = '';
       if (bookingWidgetId !== undefined && window.turnstile) {
         window.turnstile.reset(bookingWidgetId);
