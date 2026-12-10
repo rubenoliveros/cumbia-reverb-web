@@ -51,8 +51,7 @@ export function renderNextShow({ title = 'Próximo <span class="text-reverb">con
           `}
 
           <div class="next-show-cta">
-            <p>${tourData.bookingCta.subtitle}</p>
-            <button class="btn btn-primary" data-open-booking><span>Cotizar Fecha</span></button>
+            <button class="btn btn-primary" data-open-booking><span>Contáctanos</span></button>
           </div>
         </div>
       </div>

@@ -31,7 +31,7 @@ export function renderBandPage() {
 
           <div class="album-hero-actions">
             <a href="#${albumPath(latestAlbum)}" class="btn btn-primary"><span>Escucha ${latestAlbum.title}</span></a>
-            <button class="btn btn-secondary" data-open-booking><span>Cotizar Fecha</span></button>
+            <button class="btn btn-secondary" data-open-booking><span>Contáctanos</span></button>
           </div>
         </div>
       </div>

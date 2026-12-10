@@ -39,7 +39,7 @@ export function renderHero() {
           </a>` : ''}
 
           <button class="btn btn-secondary" id="heroBookingTrigger">
-            <span>Cotizar Fecha</span>
+            <span>Contáctanos</span>
           </button>
         </div>
       </div>

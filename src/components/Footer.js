@@ -46,7 +46,7 @@ export function renderFooter() {
           <h4 class="footer-heading">Área Profesional</h4>
           <div class="footer-links-list">
             ${footerLinks('pro')}
-            <a href="#booking" id="footerBookingLink" class="footer-link">Cotizar Concierto</a>
+            <a href="#booking" id="footerBookingLink" class="footer-link">Contáctanos</a>
           </div>
         </div>
 

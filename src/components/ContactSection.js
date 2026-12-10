@@ -42,7 +42,7 @@ export function renderContactSection() {
                 </a>
                 ${c.bookingForm ? `
                 <button type="button" class="btn btn-primary btn-sm" data-open-booking>
-                  <span>Cotizar concierto</span>
+                  <span>Contáctanos</span>
                 </button>` : ''}
               </div>
             </article>

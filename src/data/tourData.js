@@ -459,7 +459,7 @@ export const tourData = {
   },
   bookingCta: {
     title: "¿Quieres a Cumbia Reverb en tu festival o evento?",
-    subtitle: "Disponibles para festivales, salas de conciertos y eventos de empresa.",
-    buttonText: "Cotizar Fecha con la Banda"
+    subtitle: null,
+    buttonText: "Contáctanos"
   }
 };

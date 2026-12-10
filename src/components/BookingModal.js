@@ -12,8 +12,8 @@ export function renderBookingModal() {
         <button class="modal-close-btn" id="closeBookingModalBtn" type="button" aria-label="Cerrar">&times;</button>
 
         <div class="booking-header">
-          <span class="badge badge-cromo">BOOKING & CONTRATACIONES</span>
-          <h3 class="booking-title" id="bookingModalTitle">Cotizar Concierto</h3>
+          <span class="badge badge-cromo">BOOKING & CONTACTO</span>
+          <h3 class="booking-title" id="bookingModalTitle">Contáctanos</h3>
           <p class="booking-subtitle">
             Lleva a Cumbia Reverb a tu festival, sala de conciertos o evento. Completa los datos y te respondemos directo desde ${bandData.location}.
           </p>
