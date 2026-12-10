@@ -64,6 +64,7 @@ export function renderHomePage() {
           <div class="album-hero-actions">
             <a href="#${albumPath(album)}" class="btn btn-primary"><span>Conoce el disco</span></a>
             <a href="${album.spotifyUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary"><span>Spotify ↗</span></a>
+            ${album.youtubeMusicUrl ? `<a href="${album.youtubeMusicUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary"><span>YouTube Music ↗</span></a>` : ''}
           </div>
         </div>
       </div>

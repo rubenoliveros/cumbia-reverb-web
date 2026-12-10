@@ -45,7 +45,7 @@ export function renderPrivacyPage() {
               únicamente para avisarte de próximos lanzamientos, conciertos y novedades de la banda.
             </p>
             <p>
-              <strong>Contacto y cotizaciones:</strong> cuando envías el formulario <em>Cotizar Concierto</em>,
+              <strong>Contacto y cotizaciones:</strong> cuando envías el formulario <em>Contáctanos</em>,
               guardamos los datos de tu evento y contacto en <strong>Cloudflare D1</strong> y los reenviamos a nuestro
               correo oficial (<a href="mailto:${bookingEmail}" class="privacy-link">${bookingEmail}</a>) únicamente para
               responder tu solicitud de show. Si también nos escribes directo a

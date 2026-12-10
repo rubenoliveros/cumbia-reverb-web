@@ -200,8 +200,8 @@ export function renderTourSection() {
         <!-- Tour Booking CTA Banner -->
         <div class="tour-cta-box">
           <div>
-            <h3 style="font-size: 1.45rem; font-weight: 900; margin-bottom: 8px;">${tourData.bookingCta.title}</h3>
-            <p style="font-size: 0.95rem; color: var(--color-text-subtle);">${tourData.bookingCta.subtitle}</p>
+            <h3 style="font-size: 1.45rem; font-weight: 900; margin-bottom: ${tourData.bookingCta.subtitle ? '8px' : '0'};">${tourData.bookingCta.title}</h3>
+            ${tourData.bookingCta.subtitle ? `<p style="font-size: 0.95rem; color: var(--color-text-subtle);">${tourData.bookingCta.subtitle}</p>` : ''}
           </div>
           <button class="btn btn-primary" id="tourCtaBookingBtn">
             <span>${tourData.bookingCta.buttonText}</span>

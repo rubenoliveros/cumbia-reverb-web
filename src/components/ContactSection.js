@@ -42,7 +42,7 @@ export function renderContactSection() {
                 </a>
                 ${c.bookingForm ? `
                 <button type="button" class="btn btn-primary btn-sm" data-open-booking>
-                  <span>Cotizar concierto</span>
+                  <span>Contáctanos</span>
                 </button>` : ''}
               </div>
             </article>
@@ -52,7 +52,7 @@ export function renderContactSection() {
         <div class="contact-social">
           <p>También estamos en</p>
           <div class="contact-social-icons">
-            ${renderSocialLinks({ className: 'contact-social-icon', size: 22, only: ['instagram', 'spotify', 'tiktok'] })}
+            ${renderSocialLinks({ className: 'contact-social-icon', size: 22, only: ['instagram', 'youtube', 'spotify', 'youtube-music', 'tiktok'] })}
           </div>
         </div>
       </div>

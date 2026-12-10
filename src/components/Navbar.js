@@ -47,7 +47,7 @@ export function renderNavbar() {
 
         <div class="nav-actions">
           <button class="btn btn-primary btn-sm" id="navBookingBtn">
-            <span>Contrataciones</span>
+            <span>Contáctanos</span>
           </button>
           
           <button class="nav-toggle-btn" id="navToggleBtn" aria-label="Abrir Menú">
@@ -67,7 +67,7 @@ export function renderNavbar() {
         `).join('')}
       `).join('')}
       <button class="btn btn-primary" id="mobileBookingBtn" style="margin-top: 10px;">
-        <span>Cotizar Concierto</span>
+        <span>Contáctanos</span>
       </button>
     </div>
   `;

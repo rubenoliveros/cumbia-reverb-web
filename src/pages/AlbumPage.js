@@ -5,6 +5,7 @@
 // Si el disco tiene `palette`, la página usa los colores de su portada (paletas-disco.css).
 
 import { bandData } from '../data/bandData.js';
+import { socialIcon } from '../components/socialIcons.js';
 import { renderTrackStrip, initTrackStrip } from '../components/TrackStrip.js';
 import { renderMusicSection, initMusicSection } from '../components/MusicSection.js';
 import { renderNextShow, initNextShow } from '../components/NextShow.js';
@@ -51,6 +52,11 @@ function renderReleased(album) {
         <a href="${album.spotifyUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-spotify">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
           <span>Escuchar en Spotify</span>
+        </a>` : ''}
+        ${album.youtubeMusicUrl ? `
+        <a href="${album.youtubeMusicUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-youtube-music">
+          ${socialIcon('youtube-music', 18)}
+          <span>YouTube Music</span>
         </a>` : ''}
         <a href="${bandData.social.spotify}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
           <span>Seguir a la banda</span>
