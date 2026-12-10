@@ -158,7 +158,7 @@ export function renderTourSection() {
             <div class="tour-past-header">
               <span class="section-tag">Archivo en vivo</span>
               <h3 class="tour-past-heading">Toques pasados</h3>
-              <p class="tour-past-subtitle">Historial de presentaciones (${pastShows.length} toques). Próximamente iremos sumando recuentos y fotos de cada fecha.</p>
+              <p class="tour-past-subtitle">Historial de presentaciones. Próximamente iremos sumando recuentos y fotos de cada fecha.</p>
             </div>
 
             ${groupByYear(pastShows).map(([year, yearShows]) => `
