@@ -37,6 +37,7 @@ export function renderFooter() {
           <div class="footer-links-list">
             <a href="#/" class="footer-link">Inicio</a>
             ${footerLinks('main')}
+            <a href="#comunidad" class="footer-link" data-open-community>Recibir novedades</a>
           </div>
         </div>
 

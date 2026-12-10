@@ -188,7 +188,7 @@ function collectTextFiles(dir) {
 }
 
 function checkSecretsAndInsecureHttp() {
-  const rootsToScan = [join(ROOT, 'src'), join(ROOT, 'public')];
+  const rootsToScan = [join(ROOT, 'src'), join(ROOT, 'public'), join(ROOT, 'worker')];
   const files = rootsToScan.flatMap(dir => (existsSync(dir) ? collectTextFiles(dir) : []));
 
   for (const filePath of files) {

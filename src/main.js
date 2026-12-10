@@ -13,6 +13,7 @@ import { routes } from './routes.js';
 import { startRouter } from './router.js';
 import { renderNavbar, initNavbar } from './components/Navbar.js';
 import { renderBookingModal, initBookingModal } from './components/BookingModal.js';
+import { renderCommunityPopup, initCommunityPopup } from './components/CommunityPopup.js';
 import { renderLyricsModal, initLyricsModal } from './components/LyricsModal.js';
 import { renderAudioPlayer, initAudioPlayer } from './components/AudioPlayer.js';
 import { renderFooter, initFooter } from './components/Footer.js';
@@ -37,6 +38,7 @@ function assembleApp() {
 
     <!-- Modals -->
     ${renderBookingModal()}
+    ${renderCommunityPopup()}
     ${renderLyricsModal()}
 
     <!-- Versión de prueba (siteConfig.preview) -->
@@ -49,6 +51,7 @@ function assembleApp() {
   // Shell persistente: se inicializa una sola vez
   initNavbar();
   initBookingModal();
+  initCommunityPopup();
   initLyricsModal();
   initAudioPlayer();
   initFooter();

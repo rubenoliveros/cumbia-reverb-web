@@ -9,3 +9,9 @@ export const preview = {
   // Enlace de invitación del grupo de WhatsApp (https://chat.whatsapp.com/...). Mientras sea null, no hay botón.
   feedbackUrl: null
 };
+
+export const community = {
+  turnstileSiteKey: '0x4AAAAAAGoxQisMTY628Kng',
+  popupDelayMs: 5000,
+  dismissDays: 14
+};

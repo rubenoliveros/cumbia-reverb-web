@@ -47,7 +47,7 @@ export const bandData = {
       title: "Prensa y medios",
       description: "Entrevistas, reseñas, radio y sesiones en vivo.",
       person: null,
-      email: "booking@cumbiareverb.com",
+      email: "prensa@cumbiareverb.com",
       whatsappText: "¡Hola Cumbia Reverb! Les escribo de un medio y me gustaría hablar con la banda."
     }
   ],
