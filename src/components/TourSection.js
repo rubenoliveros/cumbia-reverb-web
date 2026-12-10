@@ -2,7 +2,7 @@
 // Sección de gira: próximos conciertos (con afiche ampliable) y archivo de toques pasados
 // preparado para recuentos, galerías locales y enlaces a Instagram.
 
-import { tourData, getUpcomingShows, getPastShows } from '../data/tourData.js';
+import { tourData, getUpcomingShows, getPastShows, getShowTicketLink } from '../data/tourData.js';
 import { isPending } from '../data/bandData.js';
 import { socialIcon } from './socialIcons.js';
 
@@ -20,6 +20,7 @@ function guestBands(lineup = []) {
 function renderUpcomingCard(show) {
   const guests = guestBands(show.lineup);
   const venueLine = [show.venue, show.address].filter(Boolean).join(' · ');
+  const ticket = getShowTicketLink(show);
 
   return `
     <article class="tour-card${show.poster ? ' tour-card-with-poster' : ''}" id="${show.id}">
@@ -49,9 +50,10 @@ function renderUpcomingCard(show) {
             ${show.status}
           </span>
 
-          ${show.ticketUrl ? `
-          <a href="${show.ticketUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
-            <span>${show.ticketText}</span>
+          ${ticket ? `
+          <a href="${ticket.url}" target="_blank" rel="noopener noreferrer" class="btn ${ticket.isWhatsapp ? 'btn-whatsapp' : 'btn-primary'} btn-sm">
+            ${ticket.isWhatsapp ? socialIcon('whatsapp', 16) : ''}
+            <span>${ticket.label}</span>
           </a>` : ''}
         </div>
       </div>
@@ -63,9 +65,34 @@ function renderPastCard(show) {
   const hasRecap = !isPending(show.recap);
   const photos = Array.isArray(show.photos) ? show.photos : [];
   const hasPhotos = photos.length > 0;
+  const hasGalleryUrl = Boolean(show.galleryUrl);
   const hasInstagram = Boolean(show.instagramUrl);
   const guests = guestBands(show.lineup);
   const venueLine = [show.venue, show.address, show.city].filter(Boolean).join(' · ');
+
+  let galleryCta;
+  if (hasPhotos) {
+    galleryCta = `
+      <button type="button" class="btn btn-secondary btn-sm past-show-gallery-btn" data-open-gallery="${show.id}">
+        <span>Ver galería (${photos.length})</span>
+      </button>`;
+  } else if (hasGalleryUrl) {
+    galleryCta = `
+      <a href="${show.galleryUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm past-show-gallery-btn">
+        <span>Ver galería ↗</span>
+      </a>`;
+  } else if (hasInstagram) {
+    galleryCta = `
+      <a href="${show.instagramUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-instagram btn-sm past-show-ig-btn">
+        ${socialIcon('instagram', 16)}
+        <span>Ver galería ↗</span>
+      </a>`;
+  } else {
+    galleryCta = `
+      <button type="button" class="btn btn-gallery-soon btn-sm" disabled aria-disabled="true">
+        <span>Galería pronto</span>
+      </button>`;
+  }
 
   return `
     <article class="past-show-card${show.poster ? ' past-show-card-with-poster' : ''}" id="${show.id}">
@@ -89,12 +116,7 @@ function renderPastCard(show) {
             ${guests.length > 0 ? `<p class="tour-lineup">Con ${guests.join(' · ')}</p>` : ''}
           </div>
 
-          ${hasInstagram ? `
-            <a href="${show.instagramUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-instagram btn-sm past-show-ig-btn">
-              ${socialIcon('instagram', 16)}
-              <span>Ver en Instagram ↗</span>
-            </a>
-          ` : ''}
+          ${galleryCta}
         </div>
 
         ${hasRecap ? `<p class="past-show-recap">${show.recap}</p>` : ''}
@@ -221,6 +243,14 @@ export function initTourSection() {
       lightbox.hidden = false;
       lightbox.classList.add('open');
       lightboxClose?.focus();
+    });
+  });
+
+  document.querySelectorAll('[data-open-gallery]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const showId = btn.getAttribute('data-open-gallery');
+      const card = showId ? document.getElementById(showId) : null;
+      card?.querySelector('.past-photo-btn')?.click();
     });
   });
 

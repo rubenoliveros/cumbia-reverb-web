@@ -8,12 +8,17 @@
 // Campos por fecha:
 //   id, title, date (texto visible), rawDate (YYYY-MM-DD), time, city, venue, address,
 //   lineup (bandas del cartel), price, poster (ruta local en /images/tour/...),
-//   status, statusType ('success' | 'warning' | 'danger' | 'neutral'), ticketUrl, ticketText
+//   status, statusType ('success' | 'warning' | 'danger' | 'neutral'),
+//   ticketUrl, ticketText, whatsappPresale (true = abre WhatsApp de preventa con mensaje propio)
 //
 // Archivo de toques pasados (opcionales; solo llenar con material real):
 //   recap        crónica/resumen real del toque (null mientras no exista)
 //   photos       arreglo de fotos locales en /images/tour/<slug>/... (ej. [{ src, alt }])
+//   galleryUrl   enlace externo a álbum de fotos del toque (null mientras no exista)
 //   instagramUrl enlace al post/reel/carrusel oficial en Instagram (evita embeds bloqueados por CSP)
+
+// Número exclusivo para preventa de boletas (sin exponerlo en Booking/Contacto).
+export const TICKETS_WHATSAPP = '573022317262';
 
 function todayColombiaIso() {
   try {
@@ -37,8 +42,10 @@ const pastShow = (fields) => ({
   statusType: "neutral",
   ticketUrl: null,
   ticketText: "Más info",
+  whatsappPresale: false,
   recap: null,
   photos: [],
+  galleryUrl: null,
   instagramUrl: null,
   ...fields
 });
@@ -59,9 +66,11 @@ export const shows = [
     status: "Confirmado",
     statusType: "success",
     ticketUrl: null,
-    ticketText: "Más info",
+    ticketText: "Comprar preventa",
+    whatsappPresale: true,
     recap: null,
     photos: [],
+    galleryUrl: null,
     instagramUrl: null
   },
   pastShow({
@@ -417,6 +426,28 @@ export const getPastShows = () => {
     .filter(s => s.rawDate < today)
     .sort((a, b) => b.rawDate.localeCompare(a.rawDate));
 };
+
+export function getShowTicketLink(show) {
+  if (!show) return null;
+  if (show.ticketUrl) {
+    return {
+      url: show.ticketUrl,
+      label: show.ticketText || 'Comprar boletas',
+      isWhatsapp: false
+    };
+  }
+  if (!show.whatsappPresale || !TICKETS_WHATSAPP) return null;
+
+  const eventLabel = show.title || show.venue || show.city;
+  const details = [show.date, show.venue].filter(Boolean).join(' en ');
+  const text = `¡Hola Cumbia Reverb! 🎸 Quiero comprar boletas en preventa para ${eventLabel}${details ? ` (${details})` : ''}.`;
+
+  return {
+    url: `https://wa.me/${TICKETS_WHATSAPP}?text=${encodeURIComponent(text)}`,
+    label: show.ticketText || 'Comprar preventa',
+    isWhatsapp: true
+  };
+}
 
 export const tourData = {
   description: "Próximas fechas en vivo y archivo de presentaciones de Cumbia Reverb.",

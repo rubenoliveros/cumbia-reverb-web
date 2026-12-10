@@ -2977,6 +2977,18 @@
   margin-top: 4px;
 }
 
+.next-show-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.next-show-actions .btn {
+  justify-content: center;
+  white-space: nowrap;
+}
+
 /* Archivo de toques pasados */
 .tour-past-block {
   max-width: 900px;
@@ -3123,6 +3135,28 @@
   flex-shrink: 0;
 }
 
+.past-show-gallery-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.btn-gallery-soon {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  color: var(--color-text-dim);
+  cursor: default;
+  opacity: 0.78;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.btn-gallery-soon:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-dim);
+}
+
 .past-show-pending {
   font-size: 0.85rem;
   color: var(--color-text-dim);
@@ -3198,6 +3232,11 @@
 
   .next-show-poster-link {
     width: 140px;
+  }
+
+  .next-show-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
   }
 }
 
