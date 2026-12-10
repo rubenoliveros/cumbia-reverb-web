@@ -12,20 +12,22 @@ const handleOf = url => '@' + url.replace(/\/+$/, '').split('/').pop().replace(/
 // Orden de las tarjetas = orden de este arreglo
 const MAIN = [
   { name: 'instagram', label: 'Instagram', what: 'Fotos y novedades de la banda', url: s => s.instagram, handle: s => s.instagramHandle ?? handleOf(s.instagram) },
-  { name: 'youtube', label: 'YouTube', what: 'Videos de la banda', url: s => s.youtubeSubscribe ?? s.youtube, handle: () => bandData.name },
+  { name: 'youtube', label: 'YouTube', what: 'Videos de la banda', url: s => s.youtubeSubscribe ?? s.youtube, handle: s => s.youtubeHandle ?? handleOf(s.youtube) },
   { name: 'spotify', label: 'Spotify', what: 'Toda nuestra música, y el EP nuevo apenas salga', url: s => s.spotify, handle: () => bandData.name },
+  { name: 'youtube-music', label: 'YouTube Music', what: 'Escucha nuestra música en YouTube Music', url: s => s.youtubeMusic, handle: () => bandData.name, cta: 'Escuchar en YouTube Music' },
   { name: 'tiktok', label: 'TikTok', what: 'Videos cortos de la banda', url: s => s.tiktok, handle: s => handleOf(s.tiktok) }
 ];
 
 function renderCard(n) {
   const href = n.url(bandData.social);
+  const ctaText = n.cta ?? `Seguir en ${n.label}`;
   const body = `
     <span class="follow-icon">${socialIcon(n.name, 36)}</span>
     <span class="follow-label">${n.label}</span>
     <span class="follow-handle">${href ? n.handle(bandData.social) : 'Canal por crear'}</span>
     <span class="follow-what">${n.what}</span>
     <span class="follow-cta btn btn-${n.name}">
-      ${href ? `Seguir en ${n.label} <span aria-hidden="true">↗</span>` : `Seguir en ${n.label}<span class="btn-soon-tag">Pronto</span>`}
+      ${href ? `${ctaText} <span aria-hidden="true">↗</span>` : `${ctaText}<span class="btn-soon-tag">Pronto</span>`}
     </span>`;
   return href
     ? `<li><a href="${href}" target="_blank" rel="noopener noreferrer" class="follow-card card-glass" data-network="${n.name}">${body}</a></li>`

@@ -41,6 +41,7 @@ export const albums = [
     releaseDate: null,
     cover: "/images/covers/ep-proximamente.svg",
     spotifyUrl: null,
+    youtubeMusicUrl: null,
     embedUrl: null,
     tracks: []
   },
@@ -54,6 +55,7 @@ export const albums = [
     legacyHash: "musica",
     cover: SANCOCHO_COVER,
     spotifyUrl: "https://open.spotify.com/album/4QuTFlEuHSPElog6YmUZxb",
+    youtubeMusicUrl: "https://music.youtube.com/playlist?list=OLAK5uy_mVVpiNYn6ChaeP-CBhUXU52pQg_P277RQ",
     embedUrl: "https://open.spotify.com/embed/album/4QuTFlEuHSPElog6YmUZxb?utm_source=generator&theme=0",
     tracks: [
       ["si-era-tan-listo", "Si Era Tan Listo", "5pssssi3vu4ELrYzBNaqLm", "1:58"],

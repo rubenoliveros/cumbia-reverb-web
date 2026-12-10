@@ -15,9 +15,10 @@ export const bandData = {
   officialUrl: "https://cumbiareverb.com",
   social: {
     spotify: "https://open.spotify.com/artist/2QDEorhtmjmhWrFEItrp4i",
-    // PENDIENTE: canal de YouTube por crear. Cuando exista, poner aquí su URL y la de suscripción.
-    youtube: null,
-    youtubeSubscribe: null,
+    youtube: "https://www.youtube.com/@cumbiareverb",
+    youtubeSubscribe: "https://www.youtube.com/@cumbiareverb?sub_confirmation=1",
+    youtubeHandle: "@cumbiareverb",
+    youtubeMusic: "https://music.youtube.com/channel/UCJDQ5L37qhZuBiu1fbeNc_Q",
     instagram: "https://www.instagram.com/cumbia_reverb/",
     instagramHandle: "@cumbia_reverb",
     tiktok: "https://www.tiktok.com/@reverb.cumbia",
