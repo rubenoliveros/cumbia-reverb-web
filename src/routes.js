@@ -26,12 +26,6 @@ import { albums, albumPath, albumMeta } from './data/musicData.js';
 import { renderTourSection, initTourSection } from './components/TourSection.js';
 import { renderContactSection, initContactSection } from './components/ContactSection.js';
 import { renderPrivacyPage } from './pages/PrivacyPage.js';
-import {
-  renderContactProposalA,
-  renderContactProposalB,
-  renderContactProposalC,
-  initContactProposalPage
-} from './pages/ContactProposalsPage.js';
 
 export const homeRoute = {
   path: '/',
@@ -94,7 +88,7 @@ export const featureRoutes = [
     title: 'Contacto',
     menuLabel: 'Contacto & Booking',
     icon: '✉️',
-    description: 'Booking, prensa y medios: escríbele directo a quien lleva cada tema.',
+    description: 'Booking para festivales, giras y grandes escenarios, comunidad Cumbia Reverb y prensa.',
     group: 'pro',
     legacyHash: 'contacto',
     render: renderContactSection,
@@ -112,33 +106,4 @@ const privacyRoute = {
   render: renderPrivacyPage
 };
 
-const previewContactRoutes = [
-  {
-    path: '/contacto-a',
-    title: 'Contacto · Propuesta A',
-    description: 'Propuesta A de contacto para festivales, giras, comunidad y prensa.',
-    render: renderContactProposalA,
-    init: initContactProposalPage
-  },
-  {
-    path: '/contacto-b',
-    title: 'Contacto · Propuesta B',
-    description: 'Propuesta B de contacto para festivales, giras, comunidad y prensa.',
-    render: renderContactProposalB,
-    init: initContactProposalPage
-  },
-  {
-    path: '/contacto-c',
-    title: 'Contacto · Propuesta C',
-    description: 'Propuesta C de contacto para festivales, giras, comunidad y prensa.',
-    render: renderContactProposalC,
-    init: initContactProposalPage
-  }
-];
-
-export const routes = [
-  homeRoute,
-  ...featureRoutes.flatMap(r => [r, ...(r.children ?? [])]),
-  privacyRoute,
-  ...previewContactRoutes
-];
+export const routes = [homeRoute, ...featureRoutes.flatMap(r => [r, ...(r.children ?? [])]), privacyRoute];
