@@ -4,7 +4,9 @@
 import { bandData } from '../data/bandData.js';
 
 export function renderPrivacyPage() {
-  const email = bandData.social.email;
+  const bookingEmail = bandData.social.email;
+  const pressEmail = bandData.contacts.find(c => c.id === 'prensa')?.email ?? bookingEmail;
+  const domain = bandData.officialUrl.replace('https://', '');
 
   return `
     <section class="section" id="privacidad">
@@ -26,51 +28,61 @@ export function renderPrivacyPage() {
           <div class="privacy-block">
             <h2>1. Responsable del sitio</h2>
             <p>
-              Este sitio web oficial (<strong>${bandData.officialUrl.replace('https://', '')}</strong>) es operado por
+              Este sitio web oficial (<strong>${domain}</strong>) es operado por
               <strong>${bandData.name}</strong> desde ${bandData.location}. Para cualquier consulta relacionada con datos
               personales o privacidad, puedes escribir a
-              <a href="mailto:${email}" class="privacy-link">${email}</a>.
+              <a href="mailto:${bookingEmail}" class="privacy-link">${bookingEmail}</a> o
+              <a href="mailto:${pressEmail}" class="privacy-link">${pressEmail}</a>.
             </p>
           </div>
 
           <div class="privacy-block">
-            <h2>2. Qué datos tratamos (y cuáles no)</h2>
+            <h2>2. Qué datos tratamos y para qué</h2>
             <p>
-              <strong>${bandData.officialUrl.replace('https://', '')}</strong> es un sitio estático informativo: no tiene
-              registro de cuentas, base de datos de usuarios ni servidores propios que almacenen formularios.
+              <strong>Comunidad Cumbia Reverb (lista de novedades):</strong> si te registras voluntariamente en nuestro
+              aviso de novedades, guardamos tu <strong>correo electrónico</strong> y, si decides compartirlo, tu
+              <strong>número de teléfono/WhatsApp</strong> en nuestra base de datos (<strong>Cloudflare D1</strong>)
+              únicamente para avisarte de próximos lanzamientos, conciertos y novedades de la banda.
             </p>
             <p>
-              El modal <em>Cotizar Concierto</em> arma un borrador local en tu navegador y abre tu aplicación de correo
-              (<code>mailto:</code>) para que tú decidas si envías el mensaje. Si nos escribes voluntariamente a
-              <a href="mailto:${email}" class="privacy-link">${email}</a>, utilizaremos tu nombre, correo y detalles del
-              evento únicamente para responder tu solicitud de booking, prensa o contacto.
+              <strong>Contacto y cotizaciones:</strong> el modal <em>Cotizar Concierto</em> arma un borrador local en tu
+              navegador y abre tu aplicación de correo (<code>mailto:</code>) para que tú decidas si envías el mensaje. Si
+              nos escribes a <a href="mailto:${bookingEmail}" class="privacy-link">${bookingEmail}</a> o
+              <a href="mailto:${pressEmail}" class="privacy-link">${pressEmail}</a>, usamos tu información solo para
+              responder tu solicitud.
             </p>
           </div>
 
           <div class="privacy-block">
-            <h2>3. Cookies y analítica</h2>
+            <h2>3. Cookies, preferencias locales y analítica</h2>
             <p>
               No utilizamos cookies de rastreo ni publicidad personalizada. El sitio puede usar
               <strong>Cloudflare Web Analytics</strong> para medir métricas agregadas de visitas y rendimiento técnico
-              sin emplear cookies ni almacenar identificadores personales entre sitios.
+              sin cookies ni identificadores personales entre sitios.
+            </p>
+            <p>
+              Además, guardamos una preferencia técnica local en tu navegador (<code>localStorage</code>) para recordar
+              si ya te registraste o cerraste el aviso de novedades y no volver a mostrártelo de forma repetitiva.
             </p>
           </div>
 
           <div class="privacy-block">
-            <h2>4. Servicios de terceros</h2>
+            <h2>4. Seguridad anti-bots y servicios de terceros</h2>
             <p>
-              Algunas secciones integran o enlazan servicios externos independientes (como el reproductor embebido de
-              Spotify, tipografías de Google Fonts y enlaces a Instagram o TikTok). Al interactuar con ellos, aplican
-              las políticas de privacidad de cada plataforma.
+              El registro de novedades utiliza <strong>Cloudflare Turnstile</strong> para verificar que las solicitudes
+              provengan de personas reales y prevenir registros automáticos. Otras secciones integran o enlazan servicios
+              externos independientes (Spotify, Google Fonts, Instagram y TikTok), sujetos a sus propias políticas de
+              privacidad.
             </p>
           </div>
 
           <div class="privacy-block">
             <h2>5. Tus derechos (Ley 1581 de 2012 — Colombia)</h2>
             <p>
-              Como titular de la información que nos hayas enviado por correo electrónico, tienes derecho a conocer,
-              actualizar, rectificar o solicitar la supresión de tus datos de contacto en cualquier momento escribiendo a
-              <a href="mailto:${email}" class="privacy-link">${email}</a>.
+              Como titular de la información que nos hayas compartido en la lista de novedades o por correo electrónico,
+              tienes derecho a conocer, actualizar, rectificar o solicitar la supresión y baja definitiva de tus datos
+              en cualquier momento escribiendo a
+              <a href="mailto:${bookingEmail}" class="privacy-link">${bookingEmail}</a>.
             </p>
           </div>
         </article>
