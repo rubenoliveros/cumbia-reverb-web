@@ -16,6 +16,7 @@
     "run_worker_first": ["/api/*"]
   },
   "vars": {
+    "ENVIRONMENT": "production",
     "TURNSTILE_HOSTNAMES": "cumbiareverb.com"
   },
   "d1_databases": [
@@ -25,6 +26,12 @@
       "database_id": "ecaafc0d-710c-4761-b5c9-4e8404cae008"
     }
   ],
+  "send_email": [
+    {
+      "name": "BOOKING_EMAIL",
+      "destination_address": "cumbiareverb@gmail.com"
+    }
+  ],
   "routes": [
     { "pattern": "cumbiareverb.com", "custom_domain": true }
   ],
@@ -32,6 +39,7 @@
   "preview_urls": true,
   "previews": {
     "vars": {
+      "ENVIRONMENT": "preview",
       "TURNSTILE_HOSTNAME_SUFFIX": "-cumbia-reverb-web.ruben-oliveros.workers.dev"
     },
     "d1_databases": [
@@ -39,6 +47,12 @@
         "binding": "DB",
         "database_name": "cumbia-reverb-subscribers-preview",
         "database_id": "d8243d67-ab0c-4c23-a128-210745c07f0f"
+      }
+    ],
+    "send_email": [
+      {
+        "name": "BOOKING_EMAIL",
+        "destination_address": "cumbiareverb@gmail.com"
       }
     ]
   }

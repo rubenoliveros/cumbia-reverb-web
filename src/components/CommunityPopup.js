@@ -2,12 +2,11 @@
 // Pop-up cercano y no intrusivo para unir fans a la lista de novedades (D1 + Turnstile).
 
 import { community } from '../data/siteConfig.js';
+import { loadTurnstileApi } from '../utils/turnstile.js';
 
 const STORAGE_KEY = 'cr_community_state';
-const TURNSTILE_SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
 let openPopupHandler = null;
-let turnstileScriptPromise = null;
 
 function readStorageState() {
   try {
@@ -32,38 +31,6 @@ function shouldAutoOpen() {
   if (state.subscribed) return false;
   if (typeof state.dismissedUntil === 'number' && Date.now() < state.dismissedUntil) return false;
   return true;
-}
-
-function loadTurnstileApi() {
-  if (window.turnstile) return Promise.resolve(window.turnstile);
-  if (turnstileScriptPromise) return turnstileScriptPromise;
-
-  turnstileScriptPromise = new Promise((resolve, reject) => {
-    const existing = document.querySelector('script[data-turnstile-api]');
-    if (existing) {
-      existing.addEventListener('load', () => resolve(window.turnstile), { once: true });
-      existing.addEventListener('error', () => reject(new Error('No se pudo cargar Turnstile.')), { once: true });
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = TURNSTILE_SCRIPT_SRC;
-    script.async = true;
-    script.defer = true;
-    script.setAttribute('data-turnstile-api', 'true');
-    script.onload = () => {
-      if (window.turnstile) resolve(window.turnstile);
-      else reject(new Error('Turnstile no disponible.'));
-    };
-    script.onerror = () => reject(new Error('No se pudo cargar Turnstile.'));
-    document.head.appendChild(script);
-  });
-
-  turnstileScriptPromise.catch(() => {
-    turnstileScriptPromise = null;
-  });
-
-  return turnstileScriptPromise;
 }
 
 export function renderCommunityPopup() {

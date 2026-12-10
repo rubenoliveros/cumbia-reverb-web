@@ -45,11 +45,13 @@ export function renderPrivacyPage() {
               únicamente para avisarte de próximos lanzamientos, conciertos y novedades de la banda.
             </p>
             <p>
-              <strong>Contacto y cotizaciones:</strong> el modal <em>Cotizar Concierto</em> arma un borrador local en tu
-              navegador y abre tu aplicación de correo (<code>mailto:</code>) para que tú decidas si envías el mensaje. Si
-              nos escribes a <a href="mailto:${bookingEmail}" class="privacy-link">${bookingEmail}</a> o
+              <strong>Contacto y cotizaciones:</strong> cuando envías el formulario <em>Cotizar Concierto</em>,
+              guardamos los datos de tu evento y contacto en <strong>Cloudflare D1</strong> y los reenviamos a nuestro
+              correo oficial (<a href="mailto:${bookingEmail}" class="privacy-link">${bookingEmail}</a>) únicamente para
+              responder tu solicitud de show. Si también nos escribes directo a
+              <a href="mailto:${bookingEmail}" class="privacy-link">${bookingEmail}</a> o
               <a href="mailto:${pressEmail}" class="privacy-link">${pressEmail}</a>, usamos tu información solo para
-              responder tu solicitud.
+              atender tu mensaje.
             </p>
           </div>
 
@@ -69,10 +71,10 @@ export function renderPrivacyPage() {
           <div class="privacy-block">
             <h2>4. Seguridad anti-bots y servicios de terceros</h2>
             <p>
-              El registro de novedades utiliza <strong>Cloudflare Turnstile</strong> para verificar que las solicitudes
-              provengan de personas reales y prevenir registros automáticos. Otras secciones integran o enlazan servicios
-              externos independientes (Spotify, Google Fonts, Instagram y TikTok), sujetos a sus propias políticas de
-              privacidad.
+              Los formularios de novedades y cotización de conciertos utilizan <strong>Cloudflare Turnstile</strong> para
+              verificar que las solicitudes provengan de personas reales y prevenir envíos automáticos. Otras secciones
+              integran o enlazan servicios externos independientes (Spotify, Google Fonts, Instagram y TikTok), sujetos a
+              sus propias políticas de privacidad.
             </p>
           </div>
 
