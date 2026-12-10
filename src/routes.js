@@ -88,7 +88,7 @@ export const featureRoutes = [
     title: 'Contacto',
     menuLabel: 'Contacto & Booking',
     icon: '✉️',
-    description: 'Booking, prensa y medios: escríbele directo a quien lleva cada tema.',
+    description: 'Booking para festivales, giras y grandes escenarios, comunidad Cumbia Reverb y prensa.',
     group: 'pro',
     legacyHash: 'contacto',
     render: renderContactSection,
