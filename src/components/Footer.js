@@ -47,6 +47,9 @@ export function renderFooter() {
           <div class="footer-links-list">
             ${footerLinks('pro')}
             <a href="#booking" id="footerBookingLink" class="footer-link">Contáctanos</a>
+            <a href="/press/" class="footer-link" rel="nofollow">Kit de prensa y producción</a>
+            <a href="/press/CumbiaReverb_EPK.pdf" target="_blank" rel="noopener noreferrer nofollow" class="footer-link">EPK (PDF)</a>
+            <a href="/press/CumbiaReverb_Rider_Tecnico_y_StagePlot.pdf" target="_blank" rel="noopener noreferrer nofollow" class="footer-link">Rider Técnico y Stage Plot</a>
           </div>
         </div>
 

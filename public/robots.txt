@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /press/
 
 Sitemap: https://cumbiareverb.com/sitemap.xml

@@ -45,6 +45,9 @@ export function renderContactSection() {
               <button type="button" class="btn btn-primary" data-open-booking>
                 <span>Proponer una fecha</span>
               </button>
+              <a href="/press/CumbiaReverb_EPK.pdf" download="CumbiaReverb_EPK.pdf" rel="nofollow" class="btn btn-secondary btn-sm">
+                <span>Descargar EPK (PDF)</span>
+              </a>
               <a href="mailto:${bookingEmail}" class="btn btn-secondary btn-sm">
                 <span>${bookingEmail}</span>
               </a>

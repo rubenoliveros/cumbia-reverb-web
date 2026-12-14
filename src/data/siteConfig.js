@@ -12,6 +12,6 @@ export const preview = {
 
 export const community = {
   turnstileSiteKey: '0x4AAAAAAGoxQisMTY628Kng',
-  popupDelayMs: 5000,
+  popupDelayMs: 1200,
   dismissDays: 14
 };
