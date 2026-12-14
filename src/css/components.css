@@ -112,7 +112,7 @@
 
 .btn-youtube,
 .btn-youtube-music {
-  background: #ff0000;
+  background: #cc0000;
   color: #fff;
   font-weight: 700;
 }
@@ -1969,7 +1969,7 @@
   align-items: center;
   justify-content: space-between;
   font-size: 0.85rem;
-  color: var(--color-text-dim);
+  color: var(--color-text-muted);
   flex-wrap: wrap;
   gap: 16px;
 }
@@ -2155,7 +2155,7 @@
 
 .lineup-role {
   font-weight: 700;
-  color: var(--color-sancocho);
+  color: var(--color-cromo);
 }
 
 .lineup-country {
