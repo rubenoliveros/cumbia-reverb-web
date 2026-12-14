@@ -40,10 +40,10 @@ export function renderCommunityPopup() {
         <button class="modal-close-btn" id="closeCommunityModalBtn" type="button" aria-label="Cerrar">&times;</button>
 
         <div class="community-header">
-          <span class="badge badge-cromo">COMUNIDAD CUMBIA REVERB</span>
-          <h3 class="community-title" id="communityModalTitle">Se vienen cositas</h3>
+          <span class="badge badge-cromo">INVITACIÓN · COMUNIDAD CUMBIA REVERB</span>
+          <h3 class="community-title" id="communityModalTitle">Te queremos cerca</h3>
           <p class="community-subtitle">
-            Queremos estar más cerca de ti. Déjanos tu correo —y tu número si quieres— para enterarte antes que nadie de nuevos temas, toques y sorpresas.
+            Te queremos en nuestra comunidad —para avisarte primero de nuevos temas, toques y lo que se viene—, pero para eso necesitamos saber dónde contactarte. No te vas a arrepentir.
           </p>
         </div>
 
@@ -90,7 +90,7 @@ export function renderCommunityPopup() {
 
           <div class="community-actions">
             <button type="submit" class="btn btn-primary" id="communitySubmitBtn">
-              <span>Quiero enterarme primero</span>
+              <span>Me sumo a la comunidad</span>
             </button>
             <button type="button" class="community-dismiss-btn" id="communityDismissBtn">
               Ahora no
@@ -296,7 +296,7 @@ export function initCommunityPopup() {
       setFeedback('Error de conexión. Intenta nuevamente en unos segundos.');
     } finally {
       submitBtn.disabled = false;
-      if (submitLabel) submitLabel.textContent = 'Quiero enterarme primero';
+      if (submitLabel) submitLabel.textContent = 'Me sumo a la comunidad';
       currentToken = '';
       if (widgetId !== undefined && window.turnstile) {
         window.turnstile.reset(widgetId);
