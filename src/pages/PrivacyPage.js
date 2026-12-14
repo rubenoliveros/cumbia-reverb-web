@@ -73,8 +73,8 @@ export function renderPrivacyPage() {
             <p>
               Los formularios de novedades y cotización de conciertos utilizan <strong>Cloudflare Turnstile</strong> para
               verificar que las solicitudes provengan de personas reales y prevenir envíos automáticos. Otras secciones
-              integran o enlazan servicios externos independientes (Spotify, Google Fonts, Instagram y TikTok), sujetos a
-              sus propias políticas de privacidad.
+              integran o enlazan servicios externos independientes (Spotify, YouTube, YouTube Music, Google Fonts,
+              Instagram y TikTok), sujetos a sus propias políticas de privacidad.
             </p>
           </div>
 

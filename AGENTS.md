@@ -71,3 +71,9 @@ Usa estas guías bajo demanda en lugar de duplicar procedimientos:
 - **Agregar o actualizar un disco:** `.agents/skills/agregar-disco/SKILL.md`
 - **Crear una página nueva o activar Fase 2:** `.agents/skills/nueva-pagina/SKILL.md`
 - **Checklist de lanzamiento a `cumbiareverb.com`:** `.agents/skills/lanzar-produccion/SKILL.md`
+
+---
+
+## 6. Reporte de Aprendizajes hacia `site-builder`
+
+- Si en una tarea introduces una mejora técnica reutilizable para otros sitios de bandas (arquitectura, seguridad/CSP, Worker API, D1, Turnstile, Email, tokens CSS/accesibilidad, SEO/GEO, `check.mjs`, hooks o skills — excluyendo contenido propio de Cumbia Reverb como fechas, fotos o bio), **repórtala brevemente al cerrar el turno** indicando qué capa de `c:\Projects\skills\site-builder\` (`Process`, `Toolbox` o `Proof`) conviene actualizar cuando el usuario pida sincronizar con `node "c:\Projects\skills\site-builder\scripts\check-upstream.mjs"`.
