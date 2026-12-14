@@ -87,27 +87,51 @@ function checkDataAssets() {
   }
 }
 
-// 3. Coherencia siteConfig.js ↔ public/_headers
+// 3. Coherencia siteConfig.js ↔ public/_headers y protección de /press/
 async function checkPreviewAndHeaders() {
   const { preview } = await import('../src/data/siteConfig.js');
   const headersPath = join(ROOT, 'public', '_headers');
   const headers = readFileSync(headersPath, 'utf8');
-  const activeLines = headers
-    .split('\n')
-    .map(l => l.trim())
-    .filter(l => l && !l.startsWith('#'));
 
-  const hasCsp = activeLines.some(l => /^Content-Security-Policy:/i.test(l));
-  const hasNoIndex = activeLines.some(l => /^X-Robots-Tag:\s*.*noindex/i.test(l));
+  const sections = new Map();
+  let currentRoute = null;
+  for (const rawLine of headers.split('\n')) {
+    const trimmed = rawLine.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    if (!/^\s/.test(rawLine)) {
+      currentRoute = trimmed;
+      if (!sections.has(currentRoute)) sections.set(currentRoute, []);
+    } else if (currentRoute) {
+      sections.get(currentRoute).push(trimmed);
+    }
+  }
+
+  const globalLines = sections.get('/*') ?? [];
+  const hasCsp = globalLines.some(l => /^Content-Security-Policy:/i.test(l));
+  const hasNoIndex = globalLines.some(l => /^X-Robots-Tag:\s*.*noindex/i.test(l));
 
   if (!hasCsp) {
-    errors.push('public/_headers — Falta la directiva Content-Security-Policy.');
+    errors.push('public/_headers (/*) — Falta la directiva Content-Security-Policy.');
   }
   if (preview.enabled && !hasNoIndex) {
-    errors.push('Coherencia preview: siteConfig.preview.enabled es true pero falta "X-Robots-Tag: noindex" en public/_headers.');
+    errors.push('Coherencia preview: siteConfig.preview.enabled es true pero falta "X-Robots-Tag: noindex" en /* de public/_headers.');
   }
   if (!preview.enabled && hasNoIndex) {
-    errors.push('Coherencia lanzamiento: siteConfig.preview.enabled es false pero "X-Robots-Tag: noindex" sigue activo en public/_headers.');
+    errors.push('Coherencia lanzamiento: siteConfig.preview.enabled es false pero "X-Robots-Tag: noindex" sigue activo en /* de public/_headers.');
+  }
+
+  const pressLines = sections.get('/press/*') ?? [];
+  const hasPressNoIndex = pressLines.some(l => /^X-Robots-Tag:\s*.*noindex/i.test(l));
+  if (!hasPressNoIndex) {
+    errors.push('public/_headers (/press/*) — Falta "X-Robots-Tag: noindex, nofollow, noarchive".');
+  }
+
+  const robotsPath = join(ROOT, 'public', 'robots.txt');
+  if (existsSync(robotsPath)) {
+    const robots = readFileSync(robotsPath, 'utf8');
+    if (!/^Disallow:\s*\/press\/?\s*$/im.test(robots)) {
+      errors.push('public/robots.txt — Falta "Disallow: /press/".');
+    }
   }
 }
 
