@@ -63,7 +63,7 @@ export function initMusicSection(album) {
 
       if (modal && title && body && credits) {
         title.textContent = `${track.title} — Letra Oficial`;
-        body.innerHTML = track.lyrics.replace(/\n/g, '<br>');
+        body.textContent = track.lyrics;
         credits.textContent = track.credits || '';
         modal.classList.add('open');
       }

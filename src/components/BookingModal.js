@@ -92,6 +92,10 @@ export function renderBookingModal() {
             </button>
           </div>
 
+          <p class="booking-privacy-note">
+            Al enviar aceptas el <a href="#/privacidad" id="bookingPrivacyLink">Aviso de Privacidad</a> de Cumbia Reverb.
+          </p>
+
           <div class="booking-copy-row">
             <span>¿Prefieres escribir desde tu cuenta?</span>
             <div class="booking-alt-actions">
@@ -116,6 +120,7 @@ export function initBookingModal() {
   const turnstileMount = document.getElementById('bookingTurnstile');
   const openGmailBtn = document.getElementById('openBookingGmailBtn');
   const copyEmailBtn = document.getElementById('copyBookingEmailBtn');
+  const privacyLink = document.getElementById('bookingPrivacyLink');
 
   if (!modal || !form) return;
 
@@ -179,6 +184,7 @@ export function initBookingModal() {
   if (modal.classList.contains('open')) ensureBookingTurnstile();
 
   closeBtn?.addEventListener('click', closeModal);
+  privacyLink?.addEventListener('click', closeModal);
   modal.addEventListener('click', (e) => {
     if (e.target === modal) closeModal();
   });

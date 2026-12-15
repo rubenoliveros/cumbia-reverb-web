@@ -20,6 +20,7 @@ Fuente única de instrucciones para cualquier agente de IA o desarrollador en el
   - **TikTok:** `@reverb.cumbia` (`https://www.tiktok.com/@reverb.cumbia`)
   - **Booking:** `booking@cumbiareverb.com` (persona de contacto y WhatsApp aún por definir).
   - **Prensa:** `prensa@cumbiareverb.com`.
+  - **Privacidad:** `privacidad@cumbiareverb.com`.
   - **YouTube:** `@cumbiareverb` (`https://www.youtube.com/@cumbiareverb`).
   - **YouTube Music:** `UCJDQ5L37qhZuBiu1fbeNc_Q` (`https://music.youtube.com/channel/UCJDQ5L37qhZuBiu1fbeNc_Q`).
 

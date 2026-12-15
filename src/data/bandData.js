@@ -23,6 +23,7 @@ export const bandData = {
     instagramHandle: "@cumbia_reverb",
     tiktok: "https://www.tiktok.com/@reverb.cumbia",
     email: "booking@cumbiareverb.com",
+    privacyEmail: "privacidad@cumbiareverb.com",
     // PENDIENTE: número de quien atienda booking, formato internacional sin "+" (ej. 57300...).
     // Mientras sea null, los botones de WhatsApp no aparecen y el contacto va por correo.
     whatsappNumber: null,

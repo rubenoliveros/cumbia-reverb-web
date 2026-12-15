@@ -32,6 +32,16 @@
       "destination_address": "cumbiareverb@gmail.com"
     }
   ],
+  "ratelimits": [
+    {
+      "name": "API_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 10,
+        "period": 60
+      }
+    }
+  ],
   "routes": [
     { "pattern": "cumbiareverb.com", "custom_domain": true }
   ],
@@ -53,6 +63,16 @@
       {
         "name": "BOOKING_EMAIL",
         "destination_address": "cumbiareverb@gmail.com"
+      }
+    ],
+    "ratelimits": [
+      {
+        "name": "API_RATE_LIMITER",
+        "namespace_id": "1001",
+        "simple": {
+          "limit": 10,
+          "period": 60
+        }
       }
     ]
   }

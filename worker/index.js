@@ -18,7 +18,10 @@ function jsonResponse(payload, status = 200, extraHeaders = {}) {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
+      'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
       'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Cross-Origin-Resource-Policy': 'same-origin',
       ...extraHeaders
     }
   });
@@ -112,22 +115,98 @@ function isAllowedHostname(hostname, env) {
   return false;
 }
 
+function validateApiRequest(request, env) {
+  const contentType = (request.headers.get('content-type') ?? '').toLowerCase();
+  if (!contentType.startsWith('application/json')) {
+    return jsonResponse({ ok: false, error: 'Tipo de contenido no soportado.' }, 415);
+  }
+
+  const fetchSite = (request.headers.get('sec-fetch-site') ?? '').trim().toLowerCase();
+  if (fetchSite === 'cross-site') {
+    return jsonResponse({ ok: false, error: 'Origen no permitido.' }, 403);
+  }
+
+  const origin = request.headers.get('origin');
+  if (origin) {
+    try {
+      const originHost = new URL(origin).hostname;
+      if (!isAllowedHostname(originHost, env)) {
+        return jsonResponse({ ok: false, error: 'Origen no permitido.' }, 403);
+      }
+    } catch {
+      return jsonResponse({ ok: false, error: 'Origen inválido.' }, 403);
+    }
+  }
+
+  return null;
+}
+
+async function checkRateLimit(request, env, scope) {
+  if (!env.API_RATE_LIMITER) return null;
+
+  const remoteIp = (request.headers.get('CF-Connecting-IP') ?? 'unknown').trim() || 'unknown';
+  try {
+    const { success } = await env.API_RATE_LIMITER.limit({ key: `${scope}:${remoteIp}` });
+    if (!success) {
+      return jsonResponse(
+        { ok: false, error: 'Demasiadas solicitudes. Espera un minuto e intenta de nuevo.' },
+        429,
+        { 'Retry-After': '60' }
+      );
+    }
+  } catch (err) {
+    console.warn(JSON.stringify({ event: 'rate_limit_check_failed', scope, reason: err?.message ?? 'unknown' }));
+  }
+
+  return null;
+}
+
 async function parseJsonBody(request, maxBytes) {
   const contentLengthHeader = request.headers.get('content-length');
   if (contentLengthHeader) {
     const contentLength = Number(contentLengthHeader);
-    if (!Number.isFinite(contentLength) || contentLength > maxBytes) {
+    if (!Number.isFinite(contentLength) || contentLength < 0 || contentLength > maxBytes) {
       return { error: jsonResponse({ ok: false, error: 'Solicitud demasiado grande.' }, 413) };
     }
   }
 
+  if (!request.body) {
+    return { error: jsonResponse({ ok: false, error: 'Datos inválidos.' }, 400) };
+  }
+
+  let rawBytes;
+  const reader = request.body.getReader();
+  try {
+    const chunks = [];
+    let totalBytes = 0;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel().catch(() => {});
+        return { error: jsonResponse({ ok: false, error: 'Solicitud demasiado grande.' }, 413) };
+      }
+      chunks.push(value);
+    }
+
+    rawBytes = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      rawBytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+  } catch {
+    await reader.cancel().catch(() => {});
+    return { error: jsonResponse({ ok: false, error: 'Error al leer la solicitud.' }, 400) };
+  }
+
   let body;
   try {
-    const rawText = await request.text();
-    if (rawText.length > maxBytes) {
-      return { error: jsonResponse({ ok: false, error: 'Solicitud demasiado grande.' }, 413) };
-    }
-    body = JSON.parse(rawText);
+    body = JSON.parse(new TextDecoder().decode(rawBytes));
   } catch {
     return { error: jsonResponse({ ok: false, error: 'Formato JSON inválido.' }, 400) };
   }
@@ -275,6 +354,12 @@ async function handleSubscribe(request, env) {
     return jsonResponse({ ok: false, error: 'Método no permitido.' }, 405, { Allow: 'POST' });
   }
 
+  const originError = validateApiRequest(request, env);
+  if (originError) return originError;
+
+  const rateLimitError = await checkRateLimit(request, env, 'subscribe');
+  if (rateLimitError) return rateLimitError;
+
   const parsed = await parseJsonBody(request, SUBSCRIBE_MAX_BODY_BYTES);
   if (parsed.error) return parsed.error;
   const { body } = parsed;
@@ -308,11 +393,6 @@ async function handleSubscribe(request, env) {
   const source = normalizeSource(body.source);
 
   try {
-    const existing = await env.DB
-      .prepare('SELECT id FROM subscribers WHERE email = ?')
-      .bind(email)
-      .first();
-
     await env.DB
       .prepare(`
         INSERT INTO subscribers (email, phone, source)
@@ -324,15 +404,13 @@ async function handleSubscribe(request, env) {
       .bind(email, phoneCheck.value, source)
       .run();
 
-    const alreadySubscribed = Boolean(existing);
     console.log(JSON.stringify({
       event: 'subscriber_saved',
-      alreadySubscribed,
       hasPhone: Boolean(phoneCheck.value),
       source
     }));
 
-    return jsonResponse({ ok: true, alreadySubscribed }, 200);
+    return jsonResponse({ ok: true }, 200);
   } catch (err) {
     console.error(JSON.stringify({ event: 'd1_write_failed', reason: err?.message ?? 'unknown' }));
     return jsonResponse({ ok: false, error: 'No pudimos guardar tus datos. Intenta de nuevo.' }, 500);
@@ -343,6 +421,12 @@ async function handleBooking(request, env) {
   if (request.method !== 'POST') {
     return jsonResponse({ ok: false, error: 'Método no permitido.' }, 405, { Allow: 'POST' });
   }
+
+  const originError = validateApiRequest(request, env);
+  if (originError) return originError;
+
+  const rateLimitError = await checkRateLimit(request, env, 'booking');
+  if (rateLimitError) return rateLimitError;
 
   const parsed = await parseJsonBody(request, BOOKING_MAX_BODY_BYTES);
   if (parsed.error) return parsed.error;
