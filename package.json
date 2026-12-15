@@ -11,6 +11,6 @@
     "check:fast": "node scripts/check.mjs --fast"
   },
   "devDependencies": {
-    "vite": "^5.4.2"
+    "vite": "^7.3.8"
   }
 }
