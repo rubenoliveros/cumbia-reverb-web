@@ -58,8 +58,6 @@ function assembleApp() {
 
   // Páginas
   startRouter({ routes, outlet: document.getElementById('pageOutlet') });
-
-  console.log("🎸 Cumbia Reverb Web App iniciada exitosamente!");
 }
 
 document.addEventListener('DOMContentLoaded', assembleApp);

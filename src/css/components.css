@@ -1609,6 +1609,26 @@
   outline: none;
 }
 
+.booking-privacy-note {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  line-height: 1.45;
+}
+
+.booking-privacy-note a {
+  color: var(--color-rayo);
+  text-decoration: underline;
+  transition: opacity var(--transition-fast);
+}
+
+.booking-privacy-note a:hover,
+.booking-privacy-note a:focus-visible {
+  opacity: 0.85;
+  outline: none;
+}
+
 .booking-copy-row {
   margin-top: 14px;
   padding-top: 14px;

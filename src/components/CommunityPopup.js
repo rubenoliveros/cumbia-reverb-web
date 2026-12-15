@@ -287,11 +287,7 @@ export function initCommunityPopup() {
       writeStorageState({ subscribed: true, updatedAt: Date.now() });
       form.reset();
       closeModal({ saveDismiss: false });
-      showToast(
-        data.alreadySubscribed
-          ? '¡Ya estabas en la lista! Actualizamos tus datos.'
-          : '¡Listo! Ya haces parte de la lista de Cumbia Reverb.'
-      );
+      showToast('¡Listo! Ya haces parte de la comunidad de Cumbia Reverb.');
     } catch {
       setFeedback('Error de conexión. Intenta nuevamente en unos segundos.');
     } finally {
