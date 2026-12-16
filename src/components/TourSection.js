@@ -2,7 +2,7 @@
 // Sección de gira: próximos conciertos (con afiche ampliable) y archivo de toques pasados
 // preparado para recuentos, galerías locales y enlaces a Instagram.
 
-import { tourData, getUpcomingShows, getPastShows, getShowTicketLink } from '../data/tourData.js';
+import { tourData, getUpcomingShows, getPastShows, getShowTicketLink, getShowMapsUrl } from '../data/tourData.js';
 import { isPending } from '../data/bandData.js';
 import { socialIcon } from './socialIcons.js';
 
@@ -17,19 +17,41 @@ function guestBands(lineup = []) {
   return lineup.filter(band => band.toLowerCase() !== 'cumbia reverb');
 }
 
+function renderPosterTrigger(show, { isPast = false } = {}) {
+  if (!show.poster) return '';
+  const alt = `Afiche de ${show.title ?? show.venue}`;
+  const width = isPast ? 120 : 160;
+  const height = isPast ? 154 : 256;
+
+  return `
+    <button type="button" class="tour-poster-trigger${isPast ? ' past-show-poster-trigger' : ''}" data-lightbox-src="${show.poster}" data-lightbox-alt="${alt}"${show.posterVideo ? ` data-lightbox-video="${show.posterVideo}"` : ''} aria-label="Ver afiche completo de ${show.title ?? show.venue}">
+      <img src="${show.poster}" alt="${alt}" class="tour-poster-thumb" width="${width}" height="${height}" loading="lazy" decoding="async" />
+      ${show.posterVideo ? `<video class="tour-poster-thumb tour-poster-video" data-video-src="${show.posterVideo}" poster="${show.poster}" muted loop playsinline preload="none" aria-hidden="true"></video>` : ''}
+      <span class="tour-poster-zoom">Ver afiche</span>
+    </button>
+  `;
+}
+
+function renderUpcomingVenue(show) {
+  const mapsUrl = getShowMapsUrl(show);
+  if (show.address && mapsUrl) {
+    const addrLink = `<a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="tour-address-link" aria-label="Abrir ${show.address} en Google Maps">${socialIcon('map-pin', 14)}<span>${show.address}</span><span aria-hidden="true">↗</span></a>`;
+    return show.venue ? `${show.venue} · ${addrLink}` : addrLink;
+  }
+  if (!show.address && show.venue && mapsUrl) {
+    return `<a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="tour-address-link" aria-label="Ver ${show.venue} en Google Maps">${socialIcon('map-pin', 14)}<span>${show.venue}</span><span aria-hidden="true">↗</span></a>`;
+  }
+  return [show.venue, show.address].filter(Boolean).join(' · ');
+}
+
 function renderUpcomingCard(show) {
   const guests = guestBands(show.lineup);
-  const venueLine = [show.venue, show.address].filter(Boolean).join(' · ');
+  const venueHtml = renderUpcomingVenue(show);
   const ticket = getShowTicketLink(show);
 
   return `
     <article class="tour-card${show.poster ? ' tour-card-with-poster' : ''}" id="${show.id}">
-      ${show.poster ? `
-        <button type="button" class="tour-poster-trigger" data-lightbox-src="${show.poster}" data-lightbox-alt="Afiche de ${show.title ?? show.venue}" aria-label="Ver afiche completo de ${show.title ?? show.venue}">
-          <img src="${show.poster}" alt="Afiche de ${show.title ?? show.venue}" class="tour-poster-thumb" width="160" height="256" loading="lazy" decoding="async" />
-          <span class="tour-poster-zoom">Ver afiche</span>
-        </button>
-      ` : ''}
+      ${renderPosterTrigger(show, { isPast: false })}
 
       <div class="tour-card-body">
         <div class="tour-date-box">
@@ -40,7 +62,7 @@ function renderUpcomingCard(show) {
         <div class="tour-venue-box">
           ${show.title ? `<h3 class="tour-event-title">${show.title}</h3>` : ''}
           <h4 class="tour-city">${show.city}</h4>
-          <p class="tour-venue">${venueLine}</p>
+          <p class="tour-venue">${venueHtml}</p>
           ${guests.length > 0 ? `<p class="tour-lineup">Con ${guests.join(' · ')}</p>` : ''}
           ${show.price ? `<p class="tour-price">${show.price}</p>` : ''}
         </div>
@@ -96,12 +118,7 @@ function renderPastCard(show) {
 
   return `
     <article class="past-show-card${show.poster ? ' past-show-card-with-poster' : ''}" id="${show.id}">
-      ${show.poster ? `
-        <button type="button" class="tour-poster-trigger past-show-poster-trigger" data-lightbox-src="${show.poster}" data-lightbox-alt="Afiche de ${show.title ?? show.venue}" aria-label="Ver afiche completo de ${show.title ?? show.venue}">
-          <img src="${show.poster}" alt="Afiche de ${show.title ?? show.venue}" class="tour-poster-thumb" width="120" height="154" loading="lazy" decoding="async" />
-          <span class="tour-poster-zoom">Ver afiche</span>
-        </button>
-      ` : ''}
+      ${renderPosterTrigger(show, { isPast: true })}
 
       <div class="past-show-content">
         <div class="past-show-head">
@@ -227,9 +244,33 @@ export function initTourSection() {
   const lightbox = document.getElementById('tourLightbox');
   const lightboxStage = document.getElementById('tourLightboxStage');
   const lightboxClose = document.getElementById('tourLightboxClose');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saveData = Boolean(navigator.connection?.saveData);
+  const posterVideos = Array.from(document.querySelectorAll('.tour-poster-video[data-video-src]'));
+  let videoObserver = null;
+
+  if (posterVideos.length > 0 && !reducedMotion && !saveData && 'IntersectionObserver' in window) {
+    videoObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const video = entry.target;
+        if (entry.isIntersecting) {
+          if (!video.getAttribute('src')) {
+            video.src = video.dataset.videoSrc;
+            video.addEventListener('playing', () => video.classList.add('is-playing'), { once: true });
+          }
+          video.play()?.catch(() => {});
+        } else {
+          video.pause();
+        }
+      }
+    }, { rootMargin: '120px 0px', threshold: 0.15 });
+
+    posterVideos.forEach(v => videoObserver.observe(v));
+  }
 
   const closeLightbox = () => {
     if (!lightbox) return;
+    lightboxStage?.querySelectorAll('video').forEach(v => v.pause());
     lightbox.hidden = true;
     lightbox.classList.remove('open');
     if (lightboxStage) lightboxStage.innerHTML = '';
@@ -240,11 +281,32 @@ export function initTourSection() {
       if (!lightbox || !lightboxStage) return;
       const src = btn.getAttribute('data-lightbox-src');
       if (!src) return;
-      const img = document.createElement('img');
-      img.src = src;
-      img.alt = btn.getAttribute('data-lightbox-alt') || '';
-      img.className = 'tour-lightbox-img';
-      lightboxStage.replaceChildren(img);
+      const alt = btn.getAttribute('data-lightbox-alt') || '';
+      const videoSrc = btn.getAttribute('data-lightbox-video');
+
+      if (videoSrc) {
+        const video = document.createElement('video');
+        video.src = videoSrc;
+        video.poster = src;
+        video.controls = true;
+        video.muted = true;
+        video.loop = true;
+        video.playsInline = true;
+        video.autoplay = !reducedMotion;
+        video.className = 'tour-lightbox-img tour-lightbox-video';
+        video.setAttribute('aria-label', alt);
+        lightboxStage.replaceChildren(video);
+        if (!reducedMotion) {
+          video.play()?.catch(() => {});
+        }
+      } else {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = alt;
+        img.className = 'tour-lightbox-img';
+        lightboxStage.replaceChildren(img);
+      }
+
       lightbox.hidden = false;
       lightbox.classList.add('open');
       lightboxClose?.focus();
@@ -270,6 +332,9 @@ export function initTourSection() {
   document.addEventListener('keydown', onKeyDown);
 
   return () => {
+    videoObserver?.disconnect();
+    posterVideos.forEach(v => v.pause());
+    lightboxStage?.querySelectorAll('video').forEach(v => v.pause());
     document.removeEventListener('keydown', onKeyDown);
   };
 }

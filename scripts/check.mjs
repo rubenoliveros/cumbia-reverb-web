@@ -8,7 +8,7 @@
 //   6. Secretos y HTTP inseguro: escanea src/ y public/ contra claves o enlaces http://.
 //   7. Build: ejecuta `vite build` (omitir con `--fast` para hooks ultrarrápidos).
 
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { extname, join, relative, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -82,6 +82,17 @@ function checkDataAssets() {
       const diskPath = join(ROOT, 'public', assetRel.replace(/^\//, ''));
       if (!existsSync(diskPath)) {
         errors.push(`${relPath} — Asset inexistente en public/: "${assetRel}".`);
+      } else if (/\.(mp4|webm)$/i.test(assetRel) && statSync(diskPath).size > 600 * 1024) {
+        errors.push(`${relPath} — Video afiche "${assetRel}" supera 600 KB. Comprímelo a ≤ 500 KB (H.264, sin audio, max 480px, 24fps) con uv + imageio-ffmpeg.`);
+      }
+    }
+  }
+
+  const tourImgDir = join(ROOT, 'public', 'images', 'tour');
+  if (existsSync(tourImgDir)) {
+    for (const entry of readdirSync(tourImgDir)) {
+      if (/\.gif$/i.test(entry)) {
+        errors.push(`public/images/tour/${entry} — Usa MP4 H.264 comprimido ≤ 500 KB + fallback WebP en lugar de GIF.`);
       }
     }
   }

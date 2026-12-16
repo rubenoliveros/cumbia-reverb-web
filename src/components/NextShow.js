@@ -1,15 +1,25 @@
 // src/components/NextShow.js
 // Próxima fecha en vivo + llamada a booking. Se usa en la Home y en la página del disco.
 
-import { tourData, getUpcomingShows, getShowTicketLink } from '../data/tourData.js';
+import { tourData, getUpcomingShows, getShowTicketLink, getShowMapsUrl } from '../data/tourData.js';
 import { socialIcon } from './socialIcons.js';
 
 export function renderNextShow({ title = 'Próximo <span class="text-reverb">concierto</span>' } = {}) {
   const show = getUpcomingShows()[0];
   const ticket = show ? getShowTicketLink(show) : null;
-  const venueSummary = show
-    ? [show.venue, show.address, show.city].filter(Boolean).join(' · ')
-    : '';
+  const mapsUrl = show ? getShowMapsUrl(show) : null;
+  let venueSummary = '';
+  if (show) {
+    if (show.address && mapsUrl) {
+      const addrLink = `<a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="tour-address-link" aria-label="Abrir ${show.address} en Google Maps">${socialIcon('map-pin', 14)}<span>${show.address}</span><span aria-hidden="true">↗</span></a>`;
+      venueSummary = [show.venue, addrLink, show.city].filter(Boolean).join(' · ');
+    } else if (!show.address && show.venue && mapsUrl) {
+      const venueLink = `<a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="tour-address-link" aria-label="Ver ${show.venue} en Google Maps">${socialIcon('map-pin', 14)}<span>${show.venue}</span><span aria-hidden="true">↗</span></a>`;
+      venueSummary = [venueLink, show.city].filter(Boolean).join(' · ');
+    } else {
+      venueSummary = [show.venue, show.address, show.city].filter(Boolean).join(' · ');
+    }
+  }
 
   return `
     <section class="section section-alt">

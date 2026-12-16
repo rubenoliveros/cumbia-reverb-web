@@ -2942,6 +2942,7 @@
 .tour-poster-zoom {
   position: absolute;
   inset: auto 0 0 0;
+  z-index: 2;
   padding: 6px 8px;
   background: rgba(var(--rgb-bg), 0.85);
   color: var(--color-rayo);
@@ -2950,6 +2951,43 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   text-align: center;
+}
+
+.tour-poster-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--transition-fast), transform var(--transition-smooth);
+  pointer-events: none;
+}
+
+.tour-poster-video.is-playing {
+  opacity: 1;
+}
+
+.tour-address-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-hueso);
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--rgb-rayo), 0.55);
+  text-underline-offset: 3px;
+  transition: color var(--transition-fast), text-decoration-color var(--transition-fast);
+}
+
+.tour-address-link svg {
+  flex-shrink: 0;
+  color: var(--color-rayo);
+}
+
+.tour-address-link:hover,
+.tour-address-link:focus-visible {
+  color: var(--color-rayo);
+  text-decoration-color: var(--color-rayo);
 }
 
 .tour-date-time {
@@ -3241,6 +3279,10 @@
   box-shadow: var(--shadow-dropdown);
 }
 
+.tour-lightbox-video {
+  background: var(--color-bg-surface);
+}
+
 .tour-lightbox-close {
   position: fixed;
   top: 20px;
@@ -3264,12 +3306,27 @@
   color: var(--color-rayo);
 }
 
+.tour-card,
+.past-show-card {
+  scroll-margin-top: 96px;
+}
+
 @media (max-width: 760px) {
   .tour-card,
   .tour-card-body,
   .past-show-card-with-poster {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .past-show-content {
+    width: 100%;
+  }
+
+  .past-show-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
   }
 
   .tour-poster-trigger,
@@ -3294,12 +3351,15 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tour-poster-thumb,
+  .tour-poster-video,
+  .tour-address-link,
   .next-show-poster-link,
   .past-photo-btn img {
     transition: none;
   }
 
   .tour-poster-trigger:hover .tour-poster-thumb,
+  .tour-poster-trigger:hover .tour-poster-video,
   .next-show-poster-link:hover,
   .past-photo-btn:hover img {
     transform: none;
