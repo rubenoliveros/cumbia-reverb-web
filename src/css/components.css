@@ -3306,12 +3306,27 @@
   color: var(--color-rayo);
 }
 
+.tour-card,
+.past-show-card {
+  scroll-margin-top: 96px;
+}
+
 @media (max-width: 760px) {
   .tour-card,
   .tour-card-body,
   .past-show-card-with-poster {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .past-show-content {
+    width: 100%;
+  }
+
+  .past-show-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
   }
 
   .tour-poster-trigger,
