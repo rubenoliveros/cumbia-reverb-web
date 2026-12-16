@@ -19,7 +19,7 @@ export function renderBookingModal() {
           </p>
         </div>
 
-        <form id="bookingForm" autocomplete="on">
+        <form id="bookingForm" autocomplete="on" novalidate>
           <div class="form-group">
             <label class="form-label" for="bookingEventName">Nombre del Evento o Festival *</label>
             <input type="text" id="bookingEventName" name="eventName" class="form-control" placeholder="Ej: Festival Selva Viva / Gira Nacional" required />
@@ -205,11 +205,24 @@ export function initBookingModal() {
     return { eventName, city, eventDate, eventType, contactName, email, phone, message };
   }
 
+  form.addEventListener('input', () => setFeedback(''));
+  form.addEventListener('change', () => setFeedback(''));
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     setFeedback('');
 
-    if (!form.reportValidity()) return;
+    if (!form.checkValidity()) {
+      const firstInvalid = form.querySelector(':invalid');
+      const isEmailError = firstInvalid?.type === 'email' && !firstInvalid.validity.valueMissing;
+      setFeedback(
+        isEmailError
+          ? 'Ingresa un correo electrónico válido para poder responderte.'
+          : 'Completa los campos obligatorios marcados con * antes de enviar.'
+      );
+      firstInvalid?.focus();
+      return;
+    }
 
     if (!bookingToken) {
       setFeedback('Espera un momento a que se complete la verificación de seguridad.');

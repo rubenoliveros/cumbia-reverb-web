@@ -211,7 +211,7 @@ export function renderTourSection() {
 
       <div class="tour-lightbox" id="tourLightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada" hidden>
         <button type="button" class="tour-lightbox-close" id="tourLightboxClose" aria-label="Cerrar imagen">✕</button>
-        <img src="" alt="" class="tour-lightbox-img" id="tourLightboxImg" />
+        <div class="tour-lightbox-stage" id="tourLightboxStage"></div>
       </div>
     </section>
   `;
@@ -225,21 +225,26 @@ export function initTourSection() {
   document.getElementById('tourCtaBookingBtn')?.addEventListener('click', triggerModal);
 
   const lightbox = document.getElementById('tourLightbox');
-  const lightboxImg = document.getElementById('tourLightboxImg');
+  const lightboxStage = document.getElementById('tourLightboxStage');
   const lightboxClose = document.getElementById('tourLightboxClose');
 
   const closeLightbox = () => {
     if (!lightbox) return;
     lightbox.hidden = true;
     lightbox.classList.remove('open');
-    if (lightboxImg) lightboxImg.src = '';
+    if (lightboxStage) lightboxStage.innerHTML = '';
   };
 
   document.querySelectorAll('[data-lightbox-src]').forEach(btn => {
     btn.addEventListener('click', () => {
-      if (!lightbox || !lightboxImg) return;
-      lightboxImg.src = btn.getAttribute('data-lightbox-src') || '';
-      lightboxImg.alt = btn.getAttribute('data-lightbox-alt') || '';
+      if (!lightbox || !lightboxStage) return;
+      const src = btn.getAttribute('data-lightbox-src');
+      if (!src) return;
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = btn.getAttribute('data-lightbox-alt') || '';
+      img.className = 'tour-lightbox-img';
+      lightboxStage.replaceChildren(img);
       lightbox.hidden = false;
       lightbox.classList.add('open');
       lightboxClose?.focus();
