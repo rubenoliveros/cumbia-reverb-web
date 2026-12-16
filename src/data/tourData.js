@@ -8,6 +8,8 @@
 // Campos por fecha:
 //   id, title, date (texto visible), rawDate (YYYY-MM-DD), time, city, venue, address,
 //   lineup (bandas del cartel), price, poster (ruta local en /images/tour/...),
+//   posterVideo (ruta local .mp4 optimizada en /images/tour/..., opcional junto a poster),
+//   mapsUrl (enlace manual opcional de Google Maps; si se omite, se genera desde venue/address/city),
 //   status, statusType ('success' | 'warning' | 'danger' | 'neutral'),
 //   ticketUrl, ticketText, whatsappPresale (true = abre WhatsApp de preventa con mensaje propio)
 //
@@ -38,6 +40,8 @@ const pastShow = (fields) => ({
   lineup: [],
   price: null,
   poster: null,
+  posterVideo: null,
+  mapsUrl: null,
   status: "Realizado",
   statusType: "neutral",
   ticketUrl: null,
@@ -105,7 +109,8 @@ export const shows = [
     venue: "Club Libido",
     address: "Cr 57 # 30A-20 (Bajos del Cerro Nutibara)",
     lineup: ["Kandy", "Cumbia Reverb", "Chulos", "The Chemist"],
-    poster: "/images/tour/2026-08-28-noche-de-ruido-sudaca.webp"
+    poster: "/images/tour/2026-08-28-noche-de-ruido-sudaca.webp",
+    posterVideo: "/images/tour/2026-08-28-noche-de-ruido-sudaca.mp4"
   }),
   pastShow({
     id: "show-2026-07-24",
@@ -447,6 +452,19 @@ export function getShowTicketLink(show) {
     label: show.ticketText || 'Comprar preventa',
     isWhatsapp: true
   };
+}
+
+export function getShowMapsUrl(show) {
+  if (!show) return null;
+  if (show.mapsUrl) return show.mapsUrl;
+  if (!show.address && !show.venue) return null;
+
+  const query = [show.venue, show.address, show.city]
+    .filter(Boolean)
+    .map(part => part.replace(/\s*·\s*/g, ', '))
+    .join(', ');
+
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
 export const tourData = {

@@ -34,6 +34,7 @@ Fuente única de instrucciones para cualquier agente de IA o desarrollador en el
 4. **Movimiento reducido:** toda animación nueva en CSS o Canvas debe respetar `prefers-reduced-motion: reduce`.
 5. **Seguridad / CSP:** el sitio corre en Cloudflare Workers Static Assets con políticas estrictas en `public/_headers`. Si agregas fuentes, embeds o imágenes de un dominio externo nuevo, actualízalo en la directiva CSP correspondiente o el navegador lo bloqueará.
 6. **Datos estructurados sincronizados:** si cambian redes oficiales, integrantes o discos publicados, actualiza también el bloque JSON-LD `MusicGroup` en `index.html`.
+7. **Afiches animados / video-loop optimizados:** prohibido subir `.gif` o `.mp4` sin comprimir como afiches. Todo afiche animado debe guardarse como `.mp4` en `public/images/tour/` (junto a su fallback estático `.webp` en `poster` y referenciado en `posterVideo`), comprimido a **≤ 500 KB** (límite estricto en CI: `600 KB`) con H.264 (`libx264`, `yuv420p`, `movflags +faststart`, sin audio `-an`, ancho máx. `480px`, `24fps`) vía `uv run --with imageio-ffmpeg`. Debe cargarse de forma diferida (`preload="none"` + `IntersectionObserver`), pausarse fuera del viewport y quedarse en el `.webp` estático cuando `prefers-reduced-motion: reduce` o `navigator.connection.saveData` estén activos.
 
 ---
 
