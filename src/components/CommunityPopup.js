@@ -5,8 +5,10 @@ import { community } from '../data/siteConfig.js';
 import { loadTurnstileApi } from '../utils/turnstile.js';
 
 const STORAGE_KEY = 'cr_community_state';
+const SESSION_DISMISS_KEY = 'cr_community_dismissed';
 
 let openPopupHandler = null;
+let dismissedInSession = false;
 
 function readStorageState() {
   try {
@@ -26,6 +28,12 @@ function writeStorageState(nextState) {
 }
 
 function shouldAutoOpen() {
+  if (dismissedInSession) return false;
+  try {
+    if (sessionStorage.getItem(SESSION_DISMISS_KEY) === '1') return false;
+  } catch {
+    // Ignorar si sessionStorage no está disponible
+  }
   if (window.location.hash.startsWith('#/privacidad')) return false;
   const state = readStorageState();
   if (state.subscribed) return false;
@@ -47,7 +55,7 @@ export function renderCommunityPopup() {
           </p>
         </div>
 
-        <form id="communityForm" autocomplete="on">
+        <form id="communityForm" autocomplete="on" novalidate>
           <div class="form-group">
             <label class="form-label" for="communityEmail">Tu correo *</label>
             <input
@@ -149,12 +157,18 @@ export function initCommunityPopup() {
       clearTimeout(autoTimer);
       autoTimer = null;
     }
-    window.removeEventListener('scroll', onScrollTrigger);
+    window.removeEventListener('routechange', cancelAutoTriggers);
   };
 
   const closeModal = ({ saveDismiss = true } = {}) => {
     modal.classList.remove('open');
     if (saveDismiss) {
+      dismissedInSession = true;
+      try {
+        sessionStorage.setItem(SESSION_DISMISS_KEY, '1');
+      } catch {
+        // Ignorar en navegación privada estricta
+      }
       const current = readStorageState();
       if (!current.subscribed) {
         writeStorageState({
@@ -205,7 +219,8 @@ export function initCommunityPopup() {
   function anotherModalIsOpen() {
     const bookingOpen = document.getElementById('bookingModal')?.classList.contains('open');
     const lyricsOpen = document.getElementById('lyricsModal')?.classList.contains('open');
-    return Boolean(bookingOpen || lyricsOpen || modal.classList.contains('open'));
+    const dropdownOpen = Boolean(document.querySelector('.nav-dropdown.open'));
+    return Boolean(bookingOpen || lyricsOpen || dropdownOpen || modal.classList.contains('open'));
   }
 
   function triggerAutoOpen() {
@@ -213,19 +228,9 @@ export function initCommunityPopup() {
     openModal('popup');
   }
 
-  function onScrollTrigger() {
-    if (autoCancelled) return;
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    if (maxScroll <= 0) return;
-    const ratio = window.scrollY / maxScroll;
-    if (ratio >= 0.35) {
-      triggerAutoOpen();
-    }
-  }
-
   if (shouldAutoOpen()) {
     autoTimer = setTimeout(triggerAutoOpen, community.popupDelayMs);
-    window.addEventListener('scroll', onScrollTrigger, { passive: true });
+    window.addEventListener('routechange', cancelAutoTriggers, { once: true });
   }
 
   closeBtn?.addEventListener('click', () => closeModal({ saveDismiss: true }));
@@ -252,11 +257,29 @@ export function initCommunityPopup() {
     openModal('footer');
   });
 
+  const consentInput = document.getElementById('communityConsent');
+  form.addEventListener('input', () => setFeedback(''));
+  form.addEventListener('change', () => setFeedback(''));
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     setFeedback('');
 
-    if (!form.reportValidity()) return;
+    if (emailInput && !emailInput.validity.valid) {
+      setFeedback(
+        emailInput.validity.valueMissing
+          ? 'Ingresa tu correo electrónico para poder escribirte.'
+          : 'Ingresa un correo electrónico válido (ej: tu@correo.com).'
+      );
+      emailInput.focus();
+      return;
+    }
+
+    if (consentInput && !consentInput.checked) {
+      setFeedback('Acepta el Aviso de Privacidad para continuar.');
+      consentInput.focus();
+      return;
+    }
 
     if (!currentToken) {
       setFeedback('Espera un momento a que se complete la verificación de seguridad.');

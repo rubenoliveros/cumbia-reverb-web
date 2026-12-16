@@ -19,7 +19,7 @@ function renderDropdown(route) {
       <div class="nav-dropdown-menu" id="${id}">
         ${route.children.map(c => `
           <a href="#${c.path}" class="nav-dropdown-item" data-route-link="${c.path}">
-            ${c.image ? `<img src="${c.image}" alt="" width="48" height="48" loading="lazy" />` : ''}
+            ${c.image ? `<img src="${c.image}" alt="" width="48" height="48" />` : ''}
             <span>
               <span class="nav-dropdown-item-title">${c.menuLabel}</span>
               ${c.meta ? `<span class="nav-dropdown-item-meta">${c.meta}</span>` : ''}
@@ -50,7 +50,7 @@ export function renderNavbar() {
             <span>Contáctanos</span>
           </button>
           
-          <button class="nav-toggle-btn" id="navToggleBtn" aria-label="Abrir Menú">
+          <button class="nav-toggle-btn" id="navToggleBtn" type="button" aria-label="Abrir Menú" aria-expanded="false" aria-controls="mobileDrawer">
             <span class="nav-toggle-bar"></span>
             <span class="nav-toggle-bar"></span>
             <span class="nav-toggle-bar"></span>
@@ -90,21 +90,34 @@ export function initNavbar() {
     }
   });
 
+  const setDrawerOpen = (open) => {
+    if (!drawer || !toggleBtn) return;
+    drawer.classList.toggle('open', open);
+    toggleBtn.setAttribute('aria-expanded', String(open));
+    toggleBtn.setAttribute('aria-label', open ? 'Cerrar Menú' : 'Abrir Menú');
+  };
+
   // Mobile menu toggle
   toggleBtn?.addEventListener('click', () => {
-    drawer.classList.toggle('open');
+    setDrawerOpen(!drawer?.classList.contains('open'));
   });
 
   // Close drawer on link click
   drawerLinks.forEach(link => {
-    link.addEventListener('click', () => {
-      drawer.classList.remove('open');
-    });
+    link.addEventListener('click', () => setDrawerOpen(false));
+  });
+
+  // Close drawer on Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && drawer?.classList.contains('open')) {
+      setDrawerOpen(false);
+      toggleBtn?.focus();
+    }
   });
 
   // Open booking modal
   const openModal = () => {
-    drawer.classList.remove('open');
+    setDrawerOpen(false);
     const modal = document.getElementById('bookingModal');
     if (modal) modal.classList.add('open');
   };

@@ -58,6 +58,21 @@
   overflow: hidden;
   text-decoration: none;
   white-space: nowrap;
+  max-width: 100%;
+}
+
+@media (max-width: 600px) {
+  .btn {
+    white-space: normal;
+    text-align: center;
+    font-size: 0.85rem;
+    padding: 12px 18px;
+    line-height: 1.25;
+  }
+
+  .btn svg {
+    flex-shrink: 0;
+  }
 }
 
 .btn-primary {
@@ -393,6 +408,7 @@
 .hero-content {
   position: relative;
   z-index: 2;
+  width: 100%;
   max-width: 900px;
   text-align: center;
   margin: 0 auto;
@@ -2307,10 +2323,11 @@
 }
 
 .album-hero-title {
-  font-size: clamp(2.6rem, 7vw, 5.5rem);
+  font-size: clamp(2.1rem, 4.4vw, 3.8rem);
   font-weight: 900;
-  line-height: 0.95;
+  line-height: 1.02;
   letter-spacing: -0.03em;
+  overflow-wrap: break-word;
   margin-bottom: 22px;
 }
 
@@ -2434,12 +2451,12 @@
   padding: 8px;
   display: grid;
   gap: 4px;
-  background: rgba(var(--rgb-bg), 0.97);
-  border: 1px solid var(--color-border-card);
+  background: var(--color-bg-secondary);
+  border: 1px solid rgba(var(--rgb-hueso), 0.18);
   border-radius: var(--radius-md);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  box-shadow: var(--shadow-dropdown);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
   opacity: 0;
   visibility: hidden;
   transform: translate(-50%, -6px);
@@ -2616,11 +2633,16 @@
   filter: drop-shadow(0 20px 50px rgba(var(--rgb-sancocho), 0.25));
 }
 
+.band-intro-info {
+  width: 100%;
+}
+
 .band-intro-title {
-  font-size: clamp(2.6rem, 6vw, 4.8rem);
+  font-size: clamp(2.1rem, 6vw, 4.8rem);
   font-weight: 900;
   line-height: 0.95;
   letter-spacing: -0.03em;
+  overflow-wrap: break-word;
   margin-bottom: 14px;
 }
 
