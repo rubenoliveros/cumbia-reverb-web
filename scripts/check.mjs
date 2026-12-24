@@ -184,6 +184,14 @@ function checkLaunchFilesAndSeo() {
   if (!/<meta\s+[^>]*name=["']twitter:card["']/i.test(html)) {
     errors.push('index.html — Falta <meta name="twitter:card" ...>.');
   }
+  if (/<link\s+[^>]*rel=["']manifest["']/i.test(html)) {
+    errors.push('index.html — Prohibido <link rel="manifest"> (este sitio no usa PWA instalable; ver AGENTS.md §2.8).');
+  }
+  for (const manifestFile of ['site.webmanifest', 'manifest.webmanifest', 'manifest.json']) {
+    if (existsSync(join(ROOT, 'public', manifestFile))) {
+      errors.push(`public/${manifestFile} — Prohibido archivo de manifiesto PWA (ver AGENTS.md §2.8).`);
+    }
+  }
 }
 
 // 6. Escaneo de secretos accidentales y URLs http:// inseguras
@@ -241,6 +249,10 @@ function checkSecretsAndInsecureHttp() {
       if (!allowed) {
         errors.push(`${relPath} — URL HTTP insegura detectada: "${url}" (usa https://).`);
       }
+    }
+
+    if (/serviceWorker\.register\s*\(/i.test(content)) {
+      errors.push(`${relPath} — Prohibido registrar Service Worker (este sitio no usa PWA instalable; ver AGENTS.md §2.8).`);
     }
   }
 }
