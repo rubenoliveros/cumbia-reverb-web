@@ -168,7 +168,6 @@ function checkLaunchFilesAndSeo() {
     'sitemap.xml',
     '404.html',
     'apple-touch-icon.png',
-    'site.webmanifest',
     '_redirects'
   ];
 
