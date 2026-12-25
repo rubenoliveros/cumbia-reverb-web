@@ -1,0 +1,482 @@
+---
+// src/components/TourSection.astro
+import {
+  tourData,
+  getUpcomingShows,
+  getPastShows,
+  getShowTicketLink,
+  getShowMapsUrl,
+  type ShowItem
+} from '../data/tourData';
+import { isPending } from '../data/bandData';
+import { socialIcon } from '../lib/socialIcons';
+
+const upcomingShows = getUpcomingShows();
+const pastShows = getPastShows();
+
+function statusBadgeClass(type: ShowItem['statusType']) {
+  if (type === 'danger') return 'badge-sancocho';
+  if (type === 'warning') return 'badge-hueso';
+  if (type === 'neutral') return 'badge-cromo';
+  return 'badge-success';
+}
+
+function guestBands(lineup: string[] = []) {
+  return lineup.filter((band) => band.toLowerCase() !== 'cumbia reverb');
+}
+
+function groupByYear(list: ShowItem[]): Array<[string, ShowItem[]]> {
+  const groups = new Map<string, ShowItem[]>();
+  for (const show of list) {
+    const year = show.rawDate?.slice(0, 4) || 'Archivo';
+    if (!groups.has(year)) groups.set(year, []);
+    groups.get(year)!.push(show);
+  }
+  return [...groups.entries()];
+}
+
+const pastByYear = groupByYear(pastShows);
+---
+
+<section class="section section-alt" id="en-vivo">
+  <div class="ambient-glow ambient-rayo"></div>
+
+  <div class="container" style="position: relative; z-index: 2;">
+    <div class="section-header">
+      <span class="section-tag">EN TARIMA</span>
+      <h1 class="section-title">
+        <span>Conciertos &amp;</span>
+        <span class="text-gradient-fuego">Toques</span>
+      </h1>
+      <p class="section-subtitle">
+        {tourData.description}
+      </p>
+    </div>
+
+    <div class="tour-list" id="tourUpcomingList">
+      {upcomingShows.length === 0 ? (
+        <p class="section-subtitle" data-upcoming-empty>
+          Próximas fechas muy pronto. ¿Nos quieres en tu ciudad? Escríbenos.
+        </p>
+      ) : (
+        <>
+          {upcomingShows.map((show) => {
+            const guests = guestBands(show.lineup);
+            const ticket = getShowTicketLink(show);
+            const mapsUrl = getShowMapsUrl(show);
+            const alt = `Afiche de ${show.title ?? show.venue}`;
+            return (
+              <article
+                class={`tour-card${show.poster ? ' tour-card-with-poster' : ''}`}
+                id={show.id}
+                data-raw-date={show.rawDate}
+                data-upcoming-card
+              >
+                {show.poster && (
+                  <button
+                    type="button"
+                    class="tour-poster-trigger"
+                    data-lightbox-src={show.poster}
+                    data-lightbox-alt={alt}
+                    data-lightbox-video={show.posterVideo ?? undefined}
+                    aria-label={`Ver afiche completo de ${show.title ?? show.venue}`}
+                  >
+                    <img
+                      src={show.poster}
+                      alt={alt}
+                      class="tour-poster-thumb"
+                      width="160"
+                      height="256"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    {show.posterVideo && (
+                      <video
+                        class="tour-poster-thumb tour-poster-video"
+                        data-video-src={show.posterVideo}
+                        poster={show.poster}
+                        muted
+                        loop
+                        playsinline
+                        preload="none"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span class="tour-poster-zoom">Ver afiche</span>
+                  </button>
+                )}
+
+                <div class="tour-card-body">
+                  <div class="tour-date-box">
+                    <span class="tour-date-day">{show.date}</span>
+                    {show.time && <span class="tour-date-time">{show.time}</span>}
+                  </div>
+
+                  <div class="tour-venue-box">
+                    {show.title && <h2 class="tour-event-title">{show.title}</h2>}
+                    <h3 class="tour-city">{show.city}</h3>
+                    <p class="tour-venue">
+                      {show.address && mapsUrl ? (
+                        <>
+                          {show.venue && `${show.venue} · `}
+                          <a
+                            href={mapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="tour-address-link"
+                            aria-label={`Abrir ${show.address} en Google Maps`}
+                          >
+                            <Fragment set:html={socialIcon('map-pin', 14)} />
+                            <span>{show.address}</span>
+                            <span aria-hidden="true">↗</span>
+                          </a>
+                        </>
+                      ) : !show.address && show.venue && mapsUrl ? (
+                        <a
+                          href={mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="tour-address-link"
+                          aria-label={`Ver ${show.venue} en Google Maps`}
+                        >
+                          <Fragment set:html={socialIcon('map-pin', 14)} />
+                          <span>{show.venue}</span>
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      ) : (
+                        [show.venue, show.address].filter(Boolean).join(' · ')
+                      )}
+                    </p>
+                    {guests.length > 0 && <p class="tour-lineup">Con {guests.join(' · ')}</p>}
+                    {show.price && <p class="tour-price">{show.price}</p>}
+                  </div>
+
+                  <div class="tour-status-box">
+                    <span class={`badge ${statusBadgeClass(show.statusType)}`}>{show.status}</span>
+                    {ticket && (
+                      <a
+                        href={ticket.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class={`btn ${ticket.isWhatsapp ? 'btn-whatsapp' : 'btn-primary'} btn-sm`}
+                      >
+                        {ticket.isWhatsapp && <Fragment set:html={socialIcon('whatsapp', 16)} />}
+                        <span>{ticket.label}</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+          <p class="section-subtitle" data-upcoming-empty hidden>
+            Próximas fechas muy pronto. ¿Nos quieres en tu ciudad? Escríbenos.
+          </p>
+        </>
+      )}
+    </div>
+
+    {pastShows.length > 0 && (
+      <div class="tour-past-block" id="toques-pasados">
+        <div class="tour-past-header">
+          <span class="section-tag">Archivo en vivo</span>
+          <h2 class="tour-past-heading">Toques pasados</h2>
+          <p class="tour-past-subtitle">
+            Historial de presentaciones. Próximamente iremos sumando recuentos y fotos de cada fecha.
+          </p>
+        </div>
+
+        {pastByYear.map(([year, yearShows]) => (
+          <div class="tour-past-year-group" data-year={year}>
+            <div class="tour-past-year-bar">
+              <span class="tour-past-year">{year}</span>
+              <span class="tour-past-year-count">
+                {yearShows.length} {yearShows.length === 1 ? 'toque' : 'toques'}
+              </span>
+            </div>
+            <div class="tour-past-list">
+              {yearShows.map((show) => {
+                const hasRecap = !isPending(show.recap);
+                const photos = Array.isArray(show.photos) ? show.photos : [];
+                const hasPhotos = photos.length > 0;
+                const guests = guestBands(show.lineup);
+                const venueLine = [show.venue, show.address, show.city].filter(Boolean).join(' · ');
+                const alt = `Afiche de ${show.title ?? show.venue}`;
+                return (
+                  <article
+                    class={`past-show-card${show.poster ? ' past-show-card-with-poster' : ''}`}
+                    id={show.id}
+                    data-raw-date={show.rawDate}
+                  >
+                    {show.poster && (
+                      <button
+                        type="button"
+                        class="tour-poster-trigger past-show-poster-trigger"
+                        data-lightbox-src={show.poster}
+                        data-lightbox-alt={alt}
+                        data-lightbox-video={show.posterVideo ?? undefined}
+                        aria-label={`Ver afiche completo de ${show.title ?? show.venue}`}
+                      >
+                        <img
+                          src={show.poster}
+                          alt={alt}
+                          class="tour-poster-thumb"
+                          width="120"
+                          height="154"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                        {show.posterVideo && (
+                          <video
+                            class="tour-poster-thumb tour-poster-video"
+                            data-video-src={show.posterVideo}
+                            poster={show.poster}
+                            muted
+                            loop
+                            playsinline
+                            preload="none"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span class="tour-poster-zoom">Ver afiche</span>
+                      </button>
+                    )}
+
+                    <div class="past-show-content">
+                      <div class="past-show-head">
+                        <div class="tour-date-box">
+                          <span class="tour-date-day">{show.date}</span>
+                          {show.time && <span class="tour-date-time">{show.time}</span>}
+                        </div>
+
+                        <div class="tour-venue-box">
+                          {show.title && <h3 class="past-show-title">{show.title}</h3>}
+                          <p class="tour-venue">{venueLine}</p>
+                          {guests.length > 0 && <p class="tour-lineup">Con {guests.join(' · ')}</p>}
+                        </div>
+
+                        {hasPhotos ? (
+                          <button type="button" class="btn btn-secondary btn-sm past-show-gallery-btn" data-open-gallery={show.id}>
+                            <span>Ver galería ({photos.length})</span>
+                          </button>
+                        ) : show.galleryUrl ? (
+                          <a href={show.galleryUrl} target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm past-show-gallery-btn">
+                            <span>Ver galería ↗</span>
+                          </a>
+                        ) : show.instagramUrl ? (
+                          <a href={show.instagramUrl} target="_blank" rel="noopener noreferrer" class="btn btn-instagram btn-sm past-show-ig-btn">
+                            <Fragment set:html={socialIcon('instagram', 16)} />
+                            <span>Ver galería ↗</span>
+                          </a>
+                        ) : (
+                          <button type="button" class="btn btn-gallery-soon btn-sm" disabled aria-disabled="true">
+                            <span>Galería pronto</span>
+                          </button>
+                        )}
+                      </div>
+
+                      {hasRecap && <p class="past-show-recap">{show.recap}</p>}
+
+                      {hasPhotos && (
+                        <div class="past-show-gallery" aria-label={`Fotos de ${show.title ?? show.venue}`}>
+                          {photos.map((photo, idx) => {
+                            const src = typeof photo === 'string' ? photo : photo.src;
+                            const photoAlt =
+                              typeof photo === 'string'
+                                ? `Foto ${idx + 1} de ${show.title ?? show.venue}`
+                                : photo.alt || `Foto ${idx + 1}`;
+                            return (
+                              <button type="button" class="past-photo-btn" data-lightbox-src={src} data-lightbox-alt={photoAlt}>
+                                <img src={src} alt={photoAlt} loading="lazy" decoding="async" />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    )}
+
+    <div class="tour-cta-box">
+      <div>
+        <h2 style={`font-size: 1.45rem; font-weight: 900; margin-bottom: ${tourData.bookingCta.subtitle ? '8px' : '0'};`}>
+          {tourData.bookingCta.title}
+        </h2>
+        {tourData.bookingCta.subtitle && (
+          <p style="font-size: 0.95rem; color: var(--color-text-subtle);">{tourData.bookingCta.subtitle}</p>
+        )}
+      </div>
+      <button class="btn btn-primary" type="button" data-open-booking>
+        <span>{tourData.bookingCta.buttonText}</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="tour-lightbox" id="tourLightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada" hidden>
+    <button type="button" class="tour-lightbox-close" id="tourLightboxClose" aria-label="Cerrar imagen">✕</button>
+    <div class="tour-lightbox-stage" id="tourLightboxStage"></div>
+  </div>
+</section>
+
+<script>
+  import { todayColombiaIso } from '../data/tourData';
+
+  let cleanupTour: (() => void) | null = null;
+
+  function syncExpiredUpcoming() {
+    const today = todayColombiaIso();
+    const upcomingList = document.getElementById('tourUpcomingList');
+    if (!upcomingList) return;
+
+    const cards = Array.from(upcomingList.querySelectorAll<HTMLElement>('[data-upcoming-card]'));
+    let remaining = 0;
+    for (const card of cards) {
+      const rawDate = card.getAttribute('data-raw-date') || '';
+      if (rawDate && rawDate < today) {
+        const status = card.querySelector('.badge');
+        if (status) {
+          status.textContent = 'Realizado';
+          status.className = 'badge badge-cromo';
+        }
+        const ticketBtn = card.querySelector('.tour-status-box a.btn');
+        ticketBtn?.remove();
+        const year = rawDate.slice(0, 4);
+        const yearGroup = document.querySelector<HTMLElement>(`.tour-past-year-group[data-year="${year}"] .tour-past-list`);
+        if (yearGroup) {
+          card.classList.remove('tour-card');
+          card.classList.add('past-show-card');
+          if (card.classList.contains('tour-card-with-poster')) {
+            card.classList.remove('tour-card-with-poster');
+            card.classList.add('past-show-card-with-poster');
+          }
+          yearGroup.prepend(card);
+        }
+      } else {
+        remaining += 1;
+      }
+    }
+
+    const empty = upcomingList.querySelector<HTMLElement>('[data-upcoming-empty]');
+    if (empty) empty.hidden = remaining > 0;
+  }
+
+  function initTourSection() {
+    cleanupTour?.();
+    cleanupTour = null;
+
+    const section = document.getElementById('en-vivo');
+    if (!section) return;
+
+    syncExpiredUpcoming();
+
+    const lightbox = document.getElementById('tourLightbox');
+    const lightboxStage = document.getElementById('tourLightboxStage');
+    const lightboxClose = document.getElementById('tourLightboxClose');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const navConn = navigator as Navigator & { connection?: { saveData?: boolean } };
+    const saveData = Boolean(navConn.connection?.saveData);
+    const posterVideos = Array.from(section.querySelectorAll<HTMLVideoElement>('.tour-poster-video[data-video-src]'));
+    let videoObserver: IntersectionObserver | null = null;
+
+    if (posterVideos.length > 0 && !reducedMotion && !saveData && 'IntersectionObserver' in window) {
+      videoObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const video = entry.target as HTMLVideoElement;
+            if (entry.isIntersecting) {
+              if (!video.getAttribute('src') && video.dataset.videoSrc) {
+                video.src = video.dataset.videoSrc;
+                video.addEventListener('playing', () => video.classList.add('is-playing'), { once: true });
+              }
+              video.play()?.catch(() => {});
+            } else {
+              video.pause();
+            }
+          }
+        },
+        { rootMargin: '120px 0px', threshold: 0.15 }
+      );
+      posterVideos.forEach((v) => videoObserver!.observe(v));
+    }
+
+    const closeLightbox = () => {
+      if (!lightbox) return;
+      lightboxStage?.querySelectorAll('video').forEach((v) => v.pause());
+      lightbox.hidden = true;
+      lightbox.classList.remove('open');
+      if (lightboxStage) lightboxStage.innerHTML = '';
+    };
+
+    section.querySelectorAll<HTMLElement>('[data-lightbox-src]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!lightbox || !lightboxStage) return;
+        const src = btn.getAttribute('data-lightbox-src');
+        if (!src) return;
+        const alt = btn.getAttribute('data-lightbox-alt') || '';
+        const videoSrc = btn.getAttribute('data-lightbox-video');
+
+        if (videoSrc) {
+          const video = document.createElement('video');
+          video.src = videoSrc;
+          video.poster = src;
+          video.controls = true;
+          video.muted = true;
+          video.loop = true;
+          video.playsInline = true;
+          video.autoplay = !reducedMotion;
+          video.className = 'tour-lightbox-img tour-lightbox-video';
+          video.setAttribute('aria-label', alt);
+          lightboxStage.replaceChildren(video);
+          if (!reducedMotion) video.play()?.catch(() => {});
+        } else {
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = alt;
+          img.className = 'tour-lightbox-img';
+          lightboxStage.replaceChildren(img);
+        }
+
+        lightbox.hidden = false;
+        lightbox.classList.add('open');
+        lightboxClose?.focus();
+      });
+    });
+
+    section.querySelectorAll<HTMLElement>('[data-open-gallery]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const showId = btn.getAttribute('data-open-gallery');
+        const card = showId ? document.getElementById(showId) : null;
+        card?.querySelector<HTMLElement>('.past-photo-btn')?.click();
+      });
+    });
+
+    lightboxClose?.addEventListener('click', closeLightbox);
+    lightbox?.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && lightbox?.classList.contains('open')) closeLightbox();
+    };
+    document.addEventListener('keydown', onKeyDown);
+
+    cleanupTour = () => {
+      videoObserver?.disconnect();
+      posterVideos.forEach((v) => v.pause());
+      lightboxStage?.querySelectorAll('video').forEach((v) => v.pause());
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }
+
+  document.addEventListener('astro:page-load', initTourSection);
+  document.addEventListener('astro:before-swap', () => {
+    cleanupTour?.();
+    cleanupTour = null;
+  });
+</script>

@@ -25,7 +25,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run site checks and Vite build
+      - name: Run site checks and Astro SSG build
         run: npm run check
 
       - name: Audit npm dependencies

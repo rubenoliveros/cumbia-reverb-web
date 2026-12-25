@@ -1,0 +1,23 @@
+---
+// src/components/PreviewBadge.astro
+import { preview } from '../data/siteConfig';
+---
+
+{preview.enabled && (
+  <aside class="preview-badge" aria-label="Versión de prueba" transition:persist="preview-badge">
+    <span class="preview-badge-text">
+      <strong>Versión de prueba · {preview.label}</strong>
+      <span>Algunos textos y fotos son provisionales.</span>
+    </span>
+    {preview.feedbackUrl && (
+      <a
+        href={preview.feedbackUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="preview-badge-cta"
+      >
+        Dar feedback
+      </a>
+    )}
+  </aside>
+)}
