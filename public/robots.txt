@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /press/
 
-Sitemap: https://cumbiareverb.com/sitemap.xml
+Sitemap: https://cumbiareverb.com/sitemap-index.xml

@@ -4,13 +4,20 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
     "check": "node scripts/check.mjs",
     "check:fast": "node scripts/check.mjs --fast"
   },
   "devDependencies": {
-    "vite": "^7.3.8"
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.3",
+    "typescript": "^7.1.2"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2"
   }
 }

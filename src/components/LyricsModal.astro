@@ -1,0 +1,42 @@
+---
+// src/components/LyricsModal.astro
+---
+
+<div class="modal-overlay" id="lyricsModal" transition:persist="lyrics-modal">
+  <div class="modal-window">
+    <button class="modal-close-btn" id="closeLyricsModalBtn" type="button" aria-label="Cerrar">&times;</button>
+
+    <span class="badge badge-cromo" style="margin-bottom: 12px;">CUMBIA REVERB • LETRAS OFICIALES</span>
+    <h2 id="lyricsModalTitle" style="font-size: 1.6rem; font-weight: 900; margin-bottom: 20px;">Título de Canción</h2>
+
+    <div
+      id="lyricsModalBody"
+      style="font-size: 1.05rem; line-height: 1.8; color: var(--color-text-main); margin-bottom: 24px; white-space: pre-wrap; font-family: var(--font-body); background: rgba(0, 0, 0, 0.25); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--color-border-subtle);"
+    >
+      Cargando letra...
+    </div>
+
+    <div style="border-top: 1px solid var(--color-border-subtle); padding-top: 16px;">
+      <h3 style="font-size: 0.85rem; font-weight: 700; color: var(--color-hueso); text-transform: uppercase; margin-bottom: 6px;">
+        Créditos de Producción:
+      </h3>
+      <p id="lyricsModalCredits" style="font-size: 0.88rem; color: var(--color-text-muted); line-height: 1.5;"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const win = window as Window & { __crLyricsInit?: boolean };
+  const modal = document.getElementById('lyricsModal');
+  if (modal && !win.__crLyricsInit) {
+    win.__crLyricsInit = true;
+    const closeModal = () => modal.classList.remove('open');
+    document.getElementById('closeLyricsModalBtn')?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+    });
+  }
+</script>

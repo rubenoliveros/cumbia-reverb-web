@@ -1,0 +1,113 @@
+---
+// src/components/Footer.astro
+import { bandData } from '../data/bandData';
+import { navItems } from '../lib/nav';
+import { withFlags } from '../lib/flags';
+import { getSocialLinks, socialIcon } from '../lib/socialIcons';
+
+const currentYear = new Date().getFullYear();
+const mainLinks = navItems.filter((r) => r.group === 'main');
+const proLinks = navItems.filter((r) => r.group === 'pro');
+const socialLinks = getSocialLinks();
+---
+
+<footer class="footer" transition:persist="site-footer">
+  <div class="footer-container">
+    <!-- Col 1: Brand Info -->
+    <div>
+      <h3 class="footer-brand-title">
+        <img
+          src={bandData.images.logoText}
+          alt={bandData.name}
+          class="footer-brand-logo"
+          width="720"
+          height="292"
+          loading="lazy"
+        />
+      </h3>
+      <p class="footer-brand-bio">
+        <Fragment set:html={withFlags(bandData.tagline)} /><br />
+        {bandData.location}
+      </p>
+
+      <div class="footer-social-links">
+        {socialLinks.map((n) => (
+          <a
+            href={n.href}
+            target={n.external ? '_blank' : undefined}
+            rel={n.external ? 'noopener noreferrer' : undefined}
+            class="footer-social-icon"
+            title={n.label}
+            aria-label={n.label}
+          >
+            <Fragment set:html={socialIcon(n.name, 18)} />
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <!-- Col 2: Navigation Links -->
+    <div>
+      <h4 class="footer-heading">Navegación</h4>
+      <div class="footer-links-list">
+        <a href="/" class="footer-link">Inicio</a>
+        {mainLinks.map((r) => (
+          <a href={r.path} class="footer-link">{r.menuLabel}</a>
+        ))}
+        <a href="#comunidad" class="footer-link" data-open-community>Recibir novedades</a>
+      </div>
+    </div>
+
+    <!-- Col 3: Professional Area -->
+    <div>
+      <h4 class="footer-heading">Área Profesional</h4>
+      <div class="footer-links-list">
+        {proLinks.map((r) => (
+          <a href={r.path} class="footer-link">{r.menuLabel}</a>
+        ))}
+        <a href="#booking" id="footerBookingLink" class="footer-link">Contáctanos</a>
+        <a href="/press/" class="footer-link" rel="nofollow">Kit de prensa y producción</a>
+        <a
+          href="/press/CumbiaReverb_EPK.pdf"
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          class="footer-link"
+        >
+          EPK (PDF)
+        </a>
+        <a
+          href="/press/CumbiaReverb_Rider_Tecnico_y_StagePlot.pdf"
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          class="footer-link"
+        >
+          Rider Técnico y Stage Plot
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div>
+      © {currentYear} {bandData.name}. Todos los derechos reservados.
+    </div>
+    <div class="footer-bottom-right">
+      <a href="/privacidad/" class="footer-legal-link">Aviso de privacidad</a>
+      <span aria-hidden="true">·</span>
+      <span>
+        Sitio Oficial en <strong style="color: var(--color-rayo);">{bandData.officialUrl.replace('https://', '')}</strong>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const win = window as Window & { __crFooterInit?: boolean };
+  if (!win.__crFooterInit) {
+    win.__crFooterInit = true;
+    document.getElementById('footerBookingLink')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('bookingModal')?.classList.add('open');
+    });
+  }
+</script>
