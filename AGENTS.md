@@ -29,7 +29,7 @@ Fuente única de instrucciones para cualquier agente de IA o desarrollador en el
 ## 2. Guardrails Innegociables
 
 1. **Cero contenido inventado:** no inventes bios, citas, equipos (*gear*), fechas, cifras de seguidores/reproducciones, productos, precios, letras, créditos, fotos ni audios. Lo no confirmado va como placeholder (`Lorem ipsum` / `null`) y la UI lo oculta o marca como pendiente usando `isPending()` (`src/data/bandData.js`) o `upcoming: true` (`src/data/musicData.js`).
-2. **Sin frameworks ni CSS utilitario:** Vanilla JS (ES Modules) + Vite + Vanilla CSS modular. No instales React, TailwindCSS ni shadcn.
+2. **Framework SSG + CSS modular estricto:** **Astro (`output: 'static'`) + TypeScript** con Vanilla CSS modular (`src/css/*.css`). No instales React, TailwindCSS ni shadcn en este sitio salvo aprobación explícita.
 3. **Colores estrictos:** lee [PALETA.md](PALETA.md) antes de tocar cualquier color. Usa únicamente tokens de `src/css/variables.css` (`--color-*`, `rgba(var(--rgb-*), α)`); no escribas hex ni `rgba()` sueltos salvo las excepciones de `PALETA.md §3` y `§5`. Si cambias la paleta, actualiza `PALETA.md` y `variables.css` juntos.
 4. **Movimiento reducido:** toda animación nueva en CSS o Canvas debe respetar `prefers-reduced-motion: reduce`.
 5. **Seguridad / CSP:** el sitio corre en Cloudflare Workers Static Assets con políticas estrictas en `public/_headers`. Si agregas fuentes, embeds o imágenes de un dominio externo nuevo, actualízalo en la directiva CSP correspondiente o el navegador lo bloqueará.
@@ -41,11 +41,11 @@ Fuente única de instrucciones para cualquier agente de IA o desarrollador en el
 
 ## 3. Arquitectura del Sitio
 
-- **Shell persistente (`src/main.js`):** navbar, footer, modales y reproductor de audio se montan una sola vez para que la música no se corte al navegar. Un MP3 real en `public/audio/` referenciado en `audioPreview` activa automáticamente `AudioPlayer`.
-- **Enrutador hash (`src/router.js` + `src/routes.js`):** usa rutas `#/<ruta>` con redirección automática de anclas viejas (`legacyHash`) y `aliases`. Cada página exporta `renderX()` y opcionalmente `initX()` (que puede retornar una función de limpieza ejecutada al cambiar de ruta).
-- **Menú activo (Fase 1):** **Banda** (`/banda`) · **Discos** (`/discos`, con desplegable automático por cada entrada de `albums`) · **En Vivo** (`/en-vivo`, alias `/gira`, `/toques`, `/conciertos`) · **Contacto** (`/contacto`).
-- **Fase 2 oculta (no activar sin contenido real):** `/videos`, `/tienda` y `/epk` tienen componentes base en `src/components/`, pero quedan fuera de `featureRoutes` hasta recibir material confirmado.
-- **Assets y despliegue:** `brand/` guarda los logos originales y no se publica; el sitio compilado sale de `dist/` vía Cloudflare Workers Builds (`wrangler.jsonc`). El modo preview (`*.workers.dev`) se controla desde `src/data/siteConfig.js` + `X-Robots-Tag` en `public/_headers`.
+- **Astro SSG + `<ClientRouter />` (`src/layouts/BaseLayout.astro`):** pre-renderiza HTML estático completo por ruta hacia `dist/` (SEO nativo, `<title>`, `description`, `canonical`, Open Graph y JSON-LD únicos por página). El shell persistente (`Navbar`, `Footer`, `AudioPlayer`, modales) usa `transition:persist` para que la música no se corte al navegar entre rutas limpias (`/`, `/banda/`, `/discos/`, `/discos/<slug>/`, `/en-vivo/`, `/contacto/`, `/privacidad/`).
+- **Compatibilidad de enlaces heredados:** `public/_redirects` redirige `301` alias sin hash (`/gira`, `/toques`, `/conciertos`, `/sancocho`, `/musica`) y `src/utils/legacyHash.ts` redirige enlaces hash viejos (`/#/en-vivo`, `#musica`, etc.) a sus URLs limpias.
+- **Menú activo (Fase 1):** definido en `src/lib/nav.ts`: **Banda** (`/banda/`) · **Discos** (`/discos/`, con desplegable automático por cada entrada de `albums`) · **En Vivo** (`/en-vivo/`) · **Contacto** (`/contacto/`).
+- **Fase 2 oculta (no activar sin contenido real):** `VideosSection.js`, `MerchSection.js` y `EpkSection.js` siguen en `src/components/` como base hasta recibir material confirmado.
+- **Assets y despliegue:** `brand/` guarda los logos originales y no se publica; el sitio compilado sale de `dist/` vía Cloudflare Workers Builds (`wrangler.jsonc`). El modo preview (`*.workers.dev`) se controla desde `src/data/siteConfig.ts` + `X-Robots-Tag` en `public/_headers`.
 
 ---
 
@@ -55,13 +55,13 @@ Fuente única de instrucciones para cualquier agente de IA o desarrollador en el
 > En Windows con PowerShell restringido (`npm.ps1` bloqueado), ejecuta `npm.cmd` en lugar de `npm`.
 
 - **Desarrollo local:** `npm run dev` (puerto `3000`)
-- **Validación completa:** `npm run check` (valida paleta CSS, existencia de assets en `public/`, coherencia `siteConfig.js` ↔ `public/_headers` y compila `vite build`)
+- **Validación completa:** `npm run check` (valida paleta CSS, existencia/peso de assets en `public/`, coherencia `siteConfig.ts` ↔ `public/_headers`, ausencia de PWA/SW, compila `astro build` y verifica HTML SSG + `sitemap-index.xml`)
 - **Build de producción:** `npm run build`
 
 **Antes de dar una tarea por terminada:**
 1. Ejecuta `npm run check` (o `npm.cmd run check`) y confirma salida verde (`exit 0`).
 2. Verifica que no se hayan introducido datos ficticios, hex fuera de token ni recursos externos ausentes en `public/_headers`.
-3. Si tocaste páginas o rutas, confirma que cualquier `initX()` con listeners globales o `requestAnimationFrame` devuelva su función de limpieza.
+3. Si tocaste páginas o scripts cliente, confirma que cualquier `requestAnimationFrame`, observer o listener global se limpie en `astro:before-swap`.
 4. **Ramas limpias:** mantén solo `main` y la rama de trabajo activa; al cerrar/mergear el PR, elimina la rama vieja antes de abrir la siguiente.
 
 ---

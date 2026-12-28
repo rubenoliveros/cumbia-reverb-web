@@ -1,0 +1,217 @@
+---
+// src/components/AudioPlayer.astro
+// Reproductor de audio flotante persistente (solo se renderiza si alguna pista tiene audioPreview).
+import { playableTracks } from '../data/musicData';
+import { bandData } from '../data/bandData';
+
+const currentTrack = playableTracks[0];
+---
+
+{currentTrack && (
+  <div
+    class="audio-player-bar"
+    id="audioPlayerBar"
+    data-tracks={JSON.stringify(playableTracks)}
+    transition:persist="audio-player"
+  >
+    <audio id="cumbiaAudioElement" src={currentTrack.audioPreview} preload="metadata"></audio>
+
+    <div class="player-container">
+      <div class="player-track-info">
+        <img
+          src={currentTrack.cover}
+          alt={currentTrack.title}
+          class="player-thumb"
+          id="playerThumb"
+          width="48"
+          height="48"
+        />
+        <div class="player-meta">
+          <span class="player-title" id="playerTitle">{currentTrack.title}</span>
+          <span class="player-artist" id="playerArtist">{bandData.name}</span>
+        </div>
+
+        <div class="player-eq" id="playerEq">
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+        </div>
+      </div>
+
+      <div class="player-controls">
+        <div class="player-buttons">
+          <button class="player-btn-sub" id="playerPrevBtn" type="button" title="Pista Anterior">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
+            </svg>
+          </button>
+
+          <button class="player-btn-main" id="playerPlayBtn" type="button" title="Reproducir / Pausar">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" id="playerPlayIcon" aria-hidden="true">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </button>
+
+          <button class="player-btn-sub" id="playerNextBtn" type="button" title="Siguiente Pista">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="m6 18 8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="player-progress-wrap">
+          <span class="player-time" id="playerCurrentTime">0:00</span>
+          <div class="player-progress-bar" id="playerProgressBar">
+            <div class="player-progress-fill" id="playerProgressFill"></div>
+          </div>
+          <span class="player-time" id="playerDuration">0:00</span>
+        </div>
+      </div>
+
+      <div class="player-volume-wrap">
+        <a
+          href={bandData.social.spotify}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-spotify btn-sm"
+          id="playerSpotifyBtn"
+          title="Abrir en Spotify"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z" />
+          </svg>
+          <span>Spotify</span>
+        </a>
+      </div>
+    </div>
+  </div>
+)}
+
+<script>
+  interface PlayerTrack {
+    id: string;
+    title: string;
+    cover: string;
+    audioPreview: string;
+  }
+
+  const bar = document.getElementById('audioPlayerBar');
+  const win = window as Window & { __crPlayerInit?: boolean };
+  if (bar && !win.__crPlayerInit) {
+    win.__crPlayerInit = true;
+    const tracks: PlayerTrack[] = JSON.parse(bar.dataset.tracks || '[]');
+    const audio = document.getElementById('cumbiaAudioElement') as HTMLAudioElement | null;
+    const playBtn = document.getElementById('playerPlayBtn');
+    const playIcon = document.getElementById('playerPlayIcon');
+    const prevBtn = document.getElementById('playerPrevBtn');
+    const nextBtn = document.getElementById('playerNextBtn');
+    const progressBar = document.getElementById('playerProgressBar');
+    const progressFill = document.getElementById('playerProgressFill') as HTMLElement | null;
+    const currentTimeEl = document.getElementById('playerCurrentTime');
+    const durationEl = document.getElementById('playerDuration');
+    const eq = document.getElementById('playerEq');
+    const thumb = document.getElementById('playerThumb') as HTMLImageElement | null;
+    const titleEl = document.getElementById('playerTitle');
+
+    if (audio && tracks.length > 0) {
+      let currentTrackIndex = 0;
+      let isPlaying = false;
+
+      const formatTime = (seconds: number) => {
+        if (Number.isNaN(seconds)) return '0:00';
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+      };
+
+      const updatePlayIcon = (playing: boolean) => {
+        if (playIcon) {
+          playIcon.innerHTML = playing
+            ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'
+            : '<path d="M8 5v14l11-7z"/>';
+        }
+        eq?.classList.toggle('playing', playing);
+      };
+
+      const highlightTrackCard = () => {
+        const playingId = tracks[currentTrackIndex].id;
+        document.querySelectorAll('.track-row').forEach((row) => {
+          row.classList.toggle(
+            'is-playing',
+            row.querySelector('[data-play-track]')?.getAttribute('data-play-track') === playingId
+          );
+        });
+      };
+
+      const loadTrack = (index: number) => {
+        currentTrackIndex = (index + tracks.length) % tracks.length;
+        const track = tracks[currentTrackIndex];
+        audio.src = track.audioPreview;
+        if (titleEl) titleEl.textContent = track.title;
+        if (thumb) thumb.src = track.cover;
+        highlightTrackCard();
+      };
+
+      const play = () => {
+        audio
+          .play()
+          .then(() => {
+            isPlaying = true;
+            updatePlayIcon(true);
+          })
+          .catch(() => {});
+      };
+
+      const pause = () => {
+        audio.pause();
+        isPlaying = false;
+        updatePlayIcon(false);
+      };
+
+      const togglePlay = () => (isPlaying ? pause() : play());
+
+      playBtn?.addEventListener('click', togglePlay);
+      prevBtn?.addEventListener('click', () => {
+        loadTrack(currentTrackIndex - 1);
+        play();
+      });
+      nextBtn?.addEventListener('click', () => {
+        loadTrack(currentTrackIndex + 1);
+        play();
+      });
+
+      audio.addEventListener('timeupdate', () => {
+        if (audio.duration) {
+          const pct = (audio.currentTime / audio.duration) * 100;
+          if (progressFill) progressFill.style.width = `${pct}%`;
+          if (currentTimeEl) currentTimeEl.textContent = formatTime(audio.currentTime);
+          if (durationEl) durationEl.textContent = formatTime(audio.duration);
+        }
+      });
+
+      audio.addEventListener('ended', () => {
+        loadTrack(currentTrackIndex + 1);
+        play();
+      });
+
+      progressBar?.addEventListener('click', (e) => {
+        const rect = progressBar.getBoundingClientRect();
+        const pct = (e.clientX - rect.left) / rect.width;
+        if (audio.duration) audio.currentTime = pct * audio.duration;
+      });
+
+      document.addEventListener('astro:page-load', highlightTrackCard);
+
+      window.cumbiaPlayer = {
+        playTrack: (trackId: string) => {
+          loadTrack(Math.max(0, tracks.findIndex((t) => t.id === trackId)));
+          play();
+        },
+        togglePlay,
+        pause,
+        play
+      };
+    }
+  }
+</script>

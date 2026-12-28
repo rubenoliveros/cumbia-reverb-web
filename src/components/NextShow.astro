@@ -1,0 +1,133 @@
+---
+// src/components/NextShow.astro
+import { getUpcomingShows, getShowTicketLink, getShowMapsUrl } from '../data/tourData';
+import { socialIcon } from '../lib/socialIcons';
+
+export interface Props {
+  titleHtml?: string;
+}
+
+const { titleHtml = 'Próximo <span class="text-reverb">concierto</span>' } = Astro.props;
+const show = getUpcomingShows()[0];
+const ticket = show ? getShowTicketLink(show) : null;
+const mapsUrl = show ? getShowMapsUrl(show) : null;
+---
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">En vivo</span>
+      <h2 class="section-title"><Fragment set:html={titleHtml} /></h2>
+    </div>
+
+    <div class="next-show" data-next-show>
+      {show ? (
+        <div
+          class={`next-show-card${show.poster ? ' next-show-card-with-poster' : ''}`}
+          data-next-show-card
+          data-raw-date={show.rawDate}
+        >
+          {show.poster && (
+            <a href="/en-vivo/" class="next-show-poster-link" aria-label={`Ver detalles de ${show.title ?? show.venue}`}>
+              <img
+                src={show.poster}
+                alt={`Afiche de ${show.title ?? show.venue}`}
+                class="next-show-poster"
+                width="96"
+                height="154"
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+          )}
+          <div class="next-show-date-col">
+            <span class="next-show-date">{show.date}</span>
+            {show.time && <span class="next-show-time">{show.time}</span>}
+          </div>
+          <div>
+            <h3 class="next-show-city">{show.title ?? show.city}</h3>
+            <p class="next-show-venue">
+              {show.address && mapsUrl ? (
+                <>
+                  {show.venue && `${show.venue} · `}
+                  <a
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="tour-address-link"
+                    aria-label={`Abrir ${show.address} en Google Maps`}
+                  >
+                    <Fragment set:html={socialIcon('map-pin', 14)} />
+                    <span>{show.address}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                  {show.city && ` · ${show.city}`}
+                </>
+              ) : !show.address && show.venue && mapsUrl ? (
+                <>
+                  <a
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="tour-address-link"
+                    aria-label={`Ver ${show.venue} en Google Maps`}
+                  >
+                    <Fragment set:html={socialIcon('map-pin', 14)} />
+                    <span>{show.venue}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                  {show.city && ` · ${show.city}`}
+                </>
+              ) : (
+                [show.venue, show.address, show.city].filter(Boolean).join(' · ')
+              )}
+            </p>
+            {show.price && <p class="next-show-price">{show.price}</p>}
+          </div>
+          <div class="next-show-actions">
+            {ticket && (
+              <a
+                href={ticket.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class={`btn ${ticket.isWhatsapp ? 'btn-whatsapp' : 'btn-primary'} btn-sm`}
+              >
+                {ticket.isWhatsapp && <Fragment set:html={socialIcon('whatsapp', 16)} />}
+                <span>{ticket.label}</span>
+              </a>
+            )}
+            <a href="/en-vivo/" class="btn btn-secondary btn-sm"><span>Ver conciertos</span></a>
+          </div>
+        </div>
+      ) : (
+        <p class="section-subtitle">Próximas fechas muy pronto.</p>
+      )}
+
+      <p class="section-subtitle" data-next-show-empty hidden>Próximas fechas muy pronto.</p>
+
+      <div class="next-show-cta">
+        <button class="btn btn-primary" type="button" data-open-booking><span>Contáctanos</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { todayColombiaIso } from '../data/tourData';
+
+  function syncNextShowDate() {
+    const today = todayColombiaIso();
+    document.querySelectorAll<HTMLElement>('[data-next-show]').forEach((wrap) => {
+      const card = wrap.querySelector<HTMLElement>('[data-next-show-card]');
+      const empty = wrap.querySelector<HTMLElement>('[data-next-show-empty]');
+      if (!card || !empty) return;
+      const rawDate = card.getAttribute('data-raw-date') || '';
+      if (rawDate && rawDate < today) {
+        card.hidden = true;
+        empty.hidden = false;
+      }
+    });
+  }
+
+  document.addEventListener('astro:page-load', syncNextShowDate);
+</script>

@@ -2,11 +2,11 @@
 // Auditoría determinista del proyecto (sin dependencias externas):
 //   1. Paleta CSS: bloquea hex y rgb/rgba sueltos fuera de PALETA.md §3 y §5.
 //   2. Assets: valida que rutas /images/, /audio/, /docs/ y /favicon* en src/data/ existan en public/.
-//   3. Preview ↔ Headers: valida coherencia entre siteConfig.preview.enabled y X-Robots-Tag en public/_headers.
-//   4. Schema.org: valida que el JSON-LD en index.html sea JSON válido.
-//   5. Archivos de lanzamiento y SEO: robots.txt, sitemap.xml, 404.html, iconos y meta tags.
-//   6. Secretos y HTTP inseguro: escanea src/ y public/ contra claves o enlaces http://.
-//   7. Build: ejecuta `vite build` (omitir con `--fast` para hooks ultrarrápidos).
+//      También exige que no haya .gif en public/images/tour/ y que videos afiche sean <= 600 KB.
+//   3. Preview ↔ Headers: valida coherencia entre siteConfig.ts (preview.enabled) y X-Robots-Tag en public/_headers.
+//   4. Archivos de lanzamiento y anti-PWA: robots.txt, 404.html, iconos, _redirects y ausencia de manifest/SW.
+//   5. Secretos y HTTP inseguro: escanea src/, public/ y worker/ contra claves o enlaces http://.
+//   6. Build Astro SSG + verificación SEO del HTML pre-renderizado y sitemap-index.xml (omitir con --fast).
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { extname, join, relative, resolve } from 'node:path';
@@ -18,27 +18,35 @@ const FAST = process.argv.includes('--fast');
 const errors = [];
 
 const ALLOWED_HEX = new Set([
-  // Neutros de soporte (iframes, texto sobre marcas, sombras)
   '#000', '#000000', '#fff', '#ffffff',
-  // Marcas de terceros (PALETA.md §3)
-  '#1db954', '#1ed760',           // Spotify
-  '#ff0000', '#cc0000',           // YouTube
+  '#1db954', '#1ed760',            // Spotify
+  '#ff0000', '#cc0000',            // YouTube
   '#25d366', '#2ee271', '#0b1e10', // WhatsApp
   '#f09433', '#dc2743', '#bc1888', // Instagram
-  '#25f4ee', '#fe2c55'            // TikTok
+  '#25f4ee', '#fe2c55'             // TikTok
 ]);
 
 const ALLOWED_RGB_PREFIXES = new Set([
-  '0,0,0',        // Sombras negras / fondos
-  '255,255,255',  // Borde sutil sobre marca TikTok
-  '29,185,84',    // Spotify glow
-  '255,0,0',      // YouTube glow
-  '37,211,102',   // WhatsApp glow
-  '220,39,67'     // Instagram glow
+  '0,0,0',
+  '255,255,255',
+  '29,185,84',
+  '255,0,0',
+  '37,211,102',
+  '220,39,67'
 ]);
 
+const SSG_ROUTES = [
+  '/',
+  '/banda/',
+  '/discos/',
+  '/discos/sancocho-pa-ratas/',
+  '/en-vivo/',
+  '/contacto/',
+  '/privacidad/'
+];
+
 function stripCssCommentsPreserveLines(css) {
-  return css.replace(/\/\*[\s\S]*?\*\//g, match => match.replace(/[^\n]/g, ' '));
+  return css.replace(/\/\*[\s\S]*?\*\//g, (match) => match.replace(/[^\n]/g, ' '));
 }
 
 // 1. Auditoría de paleta CSS
@@ -68,10 +76,10 @@ function checkPalette() {
   }
 }
 
-// 2. Auditoría de assets en src/data/*.js
+// 2. Auditoría de assets en src/data/*.{ts,js}
 function checkDataAssets() {
   const dataDir = join(ROOT, 'src', 'data');
-  const files = readdirSync(dataDir).filter(f => f.endsWith('.js'));
+  const files = readdirSync(dataDir).filter((f) => /\.(ts|js)$/.test(f));
   const assetRegex = /["'`](\/(?:images|audio|docs)\/[^"'`]+|\/favicon\.[^"'`]+)["'`]/g;
 
   for (const file of files) {
@@ -98,9 +106,13 @@ function checkDataAssets() {
   }
 }
 
-// 3. Coherencia siteConfig.js ↔ public/_headers y protección de /press/
+// 3. Coherencia siteConfig.ts ↔ public/_headers y protección de /press/
 async function checkPreviewAndHeaders() {
-  const { preview } = await import('../src/data/siteConfig.js');
+  const siteConfigPath = join(ROOT, 'src', 'data', 'siteConfig.ts');
+  const siteConfigSrc = readFileSync(siteConfigPath, 'utf8');
+  const previewBlock = siteConfigSrc.match(/export\s+const\s+preview\s*=\s*\{[\s\S]*?\};/);
+  const previewEnabled = Boolean(previewBlock && /enabled\s*:\s*true/.test(previewBlock[0]));
+
   const headersPath = join(ROOT, 'public', '_headers');
   const headers = readFileSync(headersPath, 'utf8');
 
@@ -118,21 +130,21 @@ async function checkPreviewAndHeaders() {
   }
 
   const globalLines = sections.get('/*') ?? [];
-  const hasCsp = globalLines.some(l => /^Content-Security-Policy:/i.test(l));
-  const hasNoIndex = globalLines.some(l => /^X-Robots-Tag:\s*.*noindex/i.test(l));
+  const hasCsp = globalLines.some((l) => /^Content-Security-Policy:/i.test(l));
+  const hasNoIndex = globalLines.some((l) => /^X-Robots-Tag:\s*.*noindex/i.test(l));
 
   if (!hasCsp) {
     errors.push('public/_headers (/*) — Falta la directiva Content-Security-Policy.');
   }
-  if (preview.enabled && !hasNoIndex) {
+  if (previewEnabled && !hasNoIndex) {
     errors.push('Coherencia preview: siteConfig.preview.enabled es true pero falta "X-Robots-Tag: noindex" en /* de public/_headers.');
   }
-  if (!preview.enabled && hasNoIndex) {
+  if (!previewEnabled && hasNoIndex) {
     errors.push('Coherencia lanzamiento: siteConfig.preview.enabled es false pero "X-Robots-Tag: noindex" sigue activo en /* de public/_headers.');
   }
 
   const pressLines = sections.get('/press/*') ?? [];
-  const hasPressNoIndex = pressLines.some(l => /^X-Robots-Tag:\s*.*noindex/i.test(l));
+  const hasPressNoIndex = pressLines.some((l) => /^X-Robots-Tag:\s*.*noindex/i.test(l));
   if (!hasPressNoIndex) {
     errors.push('public/_headers (/press/*) — Falta "X-Robots-Tag: noindex, nofollow, noarchive".');
   }
@@ -146,30 +158,9 @@ async function checkPreviewAndHeaders() {
   }
 }
 
-// 4. Validez de JSON-LD en index.html
-function checkJsonLd() {
-  const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
-  const match = html.match(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/i);
-  if (!match) {
-    errors.push('index.html — No se encontró el bloque <script type="application/ld+json">.');
-    return;
-  }
-  try {
-    JSON.parse(match[1]);
-  } catch (err) {
-    errors.push(`index.html — JSON-LD inválido: ${err.message}`);
-  }
-}
-
-// 5. Archivos de lanzamiento y SEO base
-function checkLaunchFilesAndSeo() {
-  const requiredPublicFiles = [
-    'robots.txt',
-    'sitemap.xml',
-    '404.html',
-    'apple-touch-icon.png',
-    '_redirects'
-  ];
+// 4. Archivos base y regla sin PWA instalable
+function checkLaunchFilesAndNoPwa() {
+  const requiredPublicFiles = ['robots.txt', '404.html', 'apple-touch-icon.png', 'favicon.svg', '_redirects'];
 
   for (const file of requiredPublicFiles) {
     if (!existsSync(join(ROOT, 'public', file))) {
@@ -177,26 +168,32 @@ function checkLaunchFilesAndSeo() {
     }
   }
 
-  const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
-  if (!/<link\s+[^>]*rel=["']canonical["']/i.test(html)) {
-    errors.push('index.html — Falta <link rel="canonical" ...>.');
-  }
-  if (!/<meta\s+[^>]*name=["']twitter:card["']/i.test(html)) {
-    errors.push('index.html — Falta <meta name="twitter:card" ...>.');
-  }
-  if (/<link\s+[^>]*rel=["']manifest["']/i.test(html)) {
-    errors.push('index.html — Prohibido <link rel="manifest"> (este sitio no usa PWA instalable; ver AGENTS.md §2.8).');
-  }
   for (const manifestFile of ['site.webmanifest', 'manifest.webmanifest', 'manifest.json']) {
     if (existsSync(join(ROOT, 'public', manifestFile))) {
       errors.push(`public/${manifestFile} — Prohibido archivo de manifiesto PWA (ver AGENTS.md §2.8).`);
     }
   }
+
+  const layoutPath = join(ROOT, 'src', 'layouts', 'BaseLayout.astro');
+  if (existsSync(layoutPath)) {
+    const layout = readFileSync(layoutPath, 'utf8');
+    if (/<link\s+[^>]*rel=["']manifest["']/i.test(layout)) {
+      errors.push('src/layouts/BaseLayout.astro — Prohibido <link rel="manifest"> (ver AGENTS.md §2.8).');
+    }
+    if (!/<meta\s+[^>]*name=["']twitter:card["']/i.test(layout)) {
+      errors.push('src/layouts/BaseLayout.astro — Falta <meta name="twitter:card" ...>.');
+    }
+    if (!/<link\s+[^>]*rel=["']canonical["']/i.test(layout)) {
+      errors.push('src/layouts/BaseLayout.astro — Falta <link rel="canonical" ...>.');
+    }
+  } else {
+    errors.push('src/layouts/BaseLayout.astro — No encontrado.');
+  }
 }
 
-// 6. Escaneo de secretos accidentales y URLs http:// inseguras
+// 5. Escaneo de secretos accidentales, URLs http:// inseguras y Service Workers
 const TEXT_EXTENSIONS = new Set([
-  '.js', '.mjs', '.css', '.html', '.json', '.xml', '.txt', '.webmanifest', '.svg'
+  '.js', '.mjs', '.ts', '.astro', '.css', '.html', '.json', '.xml', '.txt', '.webmanifest', '.svg'
 ]);
 const TEXT_FILENAMES = new Set(['_headers', '_redirects']);
 
@@ -231,7 +228,7 @@ function collectTextFiles(dir) {
 
 function checkSecretsAndInsecureHttp() {
   const rootsToScan = [join(ROOT, 'src'), join(ROOT, 'public'), join(ROOT, 'worker')];
-  const files = rootsToScan.flatMap(dir => (existsSync(dir) ? collectTextFiles(dir) : []));
+  const files = rootsToScan.flatMap((dir) => (existsSync(dir) ? collectTextFiles(dir) : []));
 
   for (const filePath of files) {
     const relPath = relative(ROOT, filePath).replace(/\\/g, '/');
@@ -245,7 +242,7 @@ function checkSecretsAndInsecureHttp() {
 
     for (const m of content.matchAll(/\bhttp:\/\/[^\s"'<>)]+/gi)) {
       const url = m[0];
-      const allowed = ALLOWED_HTTP_PREFIXES.some(prefix => url.toLowerCase().startsWith(prefix));
+      const allowed = ALLOWED_HTTP_PREFIXES.some((prefix) => url.toLowerCase().startsWith(prefix));
       if (!allowed) {
         errors.push(`${relPath} — URL HTTP insegura detectada: "${url}" (usa https://).`);
       }
@@ -257,35 +254,91 @@ function checkSecretsAndInsecureHttp() {
   }
 }
 
-// 7. Build de Vite (omitido en modo --fast)
-function checkBuild() {
+// 6. Build Astro SSG + verificación SEO del HTML pre-renderizado
+function checkBuildAndSsgOutput() {
   if (FAST) return;
-  const viteBin = join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js');
+  const astroBin = join(ROOT, 'node_modules', 'astro', 'bin', 'astro.mjs');
   try {
-    execFileSync(process.execPath, [viteBin, 'build'], {
+    execFileSync(process.execPath, [astroBin, 'build'], {
       cwd: ROOT,
       stdio: 'pipe',
-      encoding: 'utf8'
+      encoding: 'utf8',
+      env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' }
     });
   } catch (err) {
     const out = [err.stdout, err.stderr].filter(Boolean).join('\n').trim();
-    errors.push(`vite build falló:\n${out || err.message}`);
+    errors.push(`astro build falló:\n${out || err.message}`);
+    return;
+  }
+
+  for (const route of SSG_ROUTES) {
+    const htmlFile = route === '/'
+      ? join(ROOT, 'dist', 'index.html')
+      : join(ROOT, 'dist', route.replace(/^\/|\/$/g, ''), 'index.html');
+
+    if (!existsSync(htmlFile)) {
+      errors.push(`SSG — Falta HTML pre-renderizado para "${route}" (${relative(ROOT, htmlFile)}).`);
+      continue;
+    }
+
+    const html = readFileSync(htmlFile, 'utf8');
+    if (/<div\s+id=["']app["']\s*>\s*<\/div>/i.test(html)) {
+      errors.push(`SSG (${route}) — Se encontró <div id="app"></div> vacío.`);
+    }
+    if (!/<h1[\s>]/i.test(html)) {
+      errors.push(`SSG (${route}) — Falta encabezado <h1> pre-renderizado.`);
+    }
+    if (!/<link\s+[^>]*rel=["']canonical["']/i.test(html)) {
+      errors.push(`SSG (${route}) — Falta <link rel="canonical">.`);
+    }
+    if (/<link\s+[^>]*rel=["']manifest["']/i.test(html)) {
+      errors.push(`SSG (${route}) — Se coló <link rel="manifest"> en el build.`);
+    }
+    const inlineScripts = [...html.matchAll(/<script(?![^>]*src=)(?![^>]*application\/ld\+json)[^>]*>[\s\S]*?<\/script>/gi)];
+    if (inlineScripts.length > 0) {
+      errors.push(`SSG (${route}) — ${inlineScripts.length} <script> inline detectado(s) (incompatibles con CSP script-src 'self'; mantén assetsInlineLimit: 0).`);
+    }
+
+    for (const m of html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi)) {
+      try {
+        JSON.parse(m[1]);
+      } catch (err) {
+        errors.push(`SSG (${route}) — JSON-LD inválido: ${err.message}`);
+      }
+    }
+  }
+
+  const homeHtml = readFileSync(join(ROOT, 'dist', 'index.html'), 'utf8');
+  if (!/<script\s+type="application\/ld\+json">/i.test(homeHtml)) {
+    errors.push('SSG (/) — Falta bloque <script type="application/ld+json"> MusicGroup.');
+  }
+
+  const sitemapIndexPath = join(ROOT, 'dist', 'sitemap-index.xml');
+  const sitemap0Path = join(ROOT, 'dist', 'sitemap-0.xml');
+  if (!existsSync(sitemapIndexPath) || !existsSync(sitemap0Path)) {
+    errors.push('SSG — Falta dist/sitemap-index.xml o dist/sitemap-0.xml.');
+  } else {
+    const sitemap0 = readFileSync(sitemap0Path, 'utf8');
+    if (/\/press\//i.test(sitemap0)) {
+      errors.push('SSG (sitemap-0.xml) — Prohibido incluir /press/ en el sitemap.');
+    }
   }
 }
 
 checkPalette();
 checkDataAssets();
 await checkPreviewAndHeaders();
-checkJsonLd();
-checkLaunchFilesAndSeo();
+checkLaunchFilesAndNoPwa();
 checkSecretsAndInsecureHttp();
-checkBuild();
+checkBuildAndSsgOutput();
 
 if (errors.length > 0) {
-  console.error('❌ Auditoría fallida:\n' + errors.map(e => `  - ${e}`).join('\n'));
+  console.error('❌ Auditoría fallida:\n' + errors.map((e) => `  - ${e}`).join('\n'));
   process.exit(1);
 }
 
-console.log(FAST
-  ? '✅ check:fast OK (paleta, assets, preview/headers, JSON-LD, SEO y secretos).'
-  : '✅ check OK (paleta, assets, preview/headers, JSON-LD, SEO, secretos y vite build).');
+console.log(
+  FAST
+    ? '✅ check:fast OK (paleta, assets, preview/headers, no-PWA y secretos).'
+    : '✅ check OK (paleta, assets, preview/headers, no-PWA, secretos, astro build, HTML SSG y sitemap).'
+);

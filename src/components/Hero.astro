@@ -1,0 +1,139 @@
+---
+// src/components/Hero.astro
+import { bandData, isPending } from '../data/bandData';
+import { latestAlbum, albumPath } from '../data/musicData';
+import { withFlags } from '../lib/flags';
+---
+
+<header class="hero" id="hero">
+  <canvas id="reverbCanvas" class="hero-canvas"></canvas>
+
+  <div class="hero-content">
+    <h1 class="hero-title">
+      <img
+        src={bandData.images.logo}
+        alt={bandData.name}
+        class="hero-logo"
+        width="900"
+        height="895"
+        fetchpriority="high"
+      />
+    </h1>
+
+    <p class="hero-tagline">
+      <Fragment set:html={withFlags(bandData.tagline)} />
+    </p>
+
+    <p class="hero-location">Desde {bandData.location}</p>
+
+    {!isPending(bandData.bio.summary) && (
+      <p class="hero-description">{bandData.bio.summary}</p>
+    )}
+
+    <div class="hero-actions">
+      <a href={albumPath(latestAlbum)} class="btn btn-primary" id="heroAlbumBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+        <span>Escucha {latestAlbum.title}</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  let cleanupHero: (() => void) | null = null;
+
+  function initHeroCanvas() {
+    cleanupHero?.();
+    cleanupHero = null;
+
+    const canvas = document.getElementById('reverbCanvas') as HTMLCanvasElement | null;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let animationId: number | null = null;
+    let width = 0;
+    let height = 0;
+    let phase = 0;
+
+    const tokens = getComputedStyle(document.documentElement);
+    const [rayo, sancocho, hueso] = ['rayo', 'sancocho', 'hueso'].map((n) =>
+      tokens.getPropertyValue(`--rgb-${n}`).trim()
+    );
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const drawWave = (
+      yOffset: number,
+      amplitude: number,
+      frequency: number,
+      speed: number,
+      color: string,
+      lineWidth: number
+    ) => {
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth;
+
+      for (let x = 0; x < width; x += 4) {
+        const angle = x * frequency + phase * speed;
+        const y = yOffset + Math.sin(angle) * amplitude * Math.sin((x / width) * Math.PI);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    };
+
+    const drawFrame = () => {
+      ctx.clearRect(0, 0, width, height);
+      const centerY = height * 0.45;
+      drawWave(centerY - 25, 45, 0.007, 0.03, `rgba(${rayo}, 0.3)`, 2.5);
+      drawWave(centerY, 60, 0.009, 0.045, `rgba(${sancocho}, 0.35)`, 3.0);
+      drawWave(centerY + 25, 50, 0.006, 0.025, `rgba(${hueso}, 0.22)`, 2.0);
+    };
+
+    const resize = () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      if (prefersReducedMotion || document.hidden) drawFrame();
+    };
+
+    const animate = () => {
+      drawFrame();
+      phase += 1;
+      animationId = requestAnimationFrame(animate);
+    };
+
+    const start = () => {
+      if (prefersReducedMotion || document.hidden || animationId !== null) return;
+      animationId = requestAnimationFrame(animate);
+    };
+
+    const stop = () => {
+      if (animationId === null) return;
+      cancelAnimationFrame(animationId);
+      animationId = null;
+    };
+
+    const onVisibilityChange = () => (document.hidden ? stop() : start());
+
+    window.addEventListener('resize', resize);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    resize();
+    start();
+
+    cleanupHero = () => {
+      stop();
+      window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }
+
+  document.addEventListener('astro:page-load', initHeroCanvas);
+  document.addEventListener('astro:before-swap', () => {
+    cleanupHero?.();
+    cleanupHero = null;
+  });
+</script>

@@ -1,0 +1,176 @@
+---
+// src/layouts/BaseLayout.astro
+// Layout maestro SSG con metadatos SEO dinámicos por ruta, JSON-LD y shell persistente.
+import { ClientRouter } from 'astro:transitions';
+
+import '../css/reset.css';
+import '../css/variables.css';
+import '../css/paletas-disco.css';
+import '../css/components.css';
+import '../css/main.css';
+
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import AudioPlayer from '../components/AudioPlayer.astro';
+import BookingModal from '../components/BookingModal.astro';
+import CommunityPopup from '../components/CommunityPopup.astro';
+import LyricsModal from '../components/LyricsModal.astro';
+import PreviewBadge from '../components/PreviewBadge.astro';
+
+export interface Props {
+  title: string;
+  description: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage?: string;
+  ogImageAlt?: string;
+  ogType?: string;
+  canonical?: string;
+  noindex?: boolean;
+  preloadImage?: string;
+  jsonLd?: Record<string, unknown> | null;
+}
+
+const SITE_URL = 'https://cumbiareverb.com';
+const DEFAULT_OG_IMAGE = '/images/og-image.jpg';
+const DEFAULT_OG_ALT = 'Cumbia Reverb — Puro Rocanrol Sudaca desde Medellín, Colombia';
+
+const {
+  title,
+  description,
+  ogTitle = title,
+  ogDescription = description,
+  ogImage = DEFAULT_OG_IMAGE,
+  ogImageAlt = DEFAULT_OG_ALT,
+  ogType = 'website',
+  canonical,
+  noindex = false,
+  preloadImage,
+  jsonLd = null
+} = Astro.props;
+
+const canonicalPath = Astro.url.pathname.endsWith('/')
+  ? Astro.url.pathname
+  : `${Astro.url.pathname}/`;
+const canonicalUrl = canonical ?? `${SITE_URL}${canonicalPath}`;
+const absoluteOgImage = ogImage.startsWith('http') ? ogImage : `${SITE_URL}${ogImage}`;
+---
+
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Primary Meta Tags -->
+    <title>{title}</title>
+    <meta name="title" content={title} />
+    <meta name="description" content={description} />
+    <meta name="keywords" content="Cumbia Reverb, Rocanrol Sudaca, Cumbia, Medellín, Booking Festivales" />
+    <meta name="author" content="Cumbia Reverb" />
+    <meta name="theme-color" content="#0b0b0c" />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <link rel="canonical" href={canonicalUrl} />
+    )}
+
+    <!-- Favicon & Touch Icon (sin PWA instalable — AGENTS.md §2.8) -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    {preloadImage && (
+      <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />
+    )}
+
+    <!-- Google Fonts: Syne (Headings) & Plus Jakarta Sans (Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Cumbia Reverb" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={ogDescription} />
+    <meta property="og:image" content={absoluteOgImage} />
+    {ogImage === DEFAULT_OG_IMAGE && (
+      <>
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+      </>
+    )}
+    <meta property="og:image:alt" content={ogImageAlt} />
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content={canonicalUrl} />
+    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:description" content={ogDescription} />
+    <meta name="twitter:image" content={absoluteOgImage} />
+
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
+
+    <ClientRouter />
+  </head>
+  <body>
+    <Navbar />
+
+    <main id="pageOutlet">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <AudioPlayer />
+
+    <BookingModal />
+    <CommunityPopup />
+    <LyricsModal />
+
+    <PreviewBadge />
+
+    <div class="toast-notice" id="globalToast" role="status" aria-live="polite" transition:persist="global-toast"></div>
+
+    <script>
+      import { redirectLegacyHashIfNeeded } from '../utils/legacyHash';
+
+      redirectLegacyHashIfNeeded();
+      window.addEventListener('hashchange', redirectLegacyHashIfNeeded);
+
+      function updateActiveNav() {
+        const path = window.location.pathname.endsWith('/')
+          ? window.location.pathname
+          : `${window.location.pathname}/`;
+        document.querySelectorAll<HTMLAnchorElement>('[data-route-link]').forEach((link) => {
+          const linkPath = link.getAttribute('data-route-link') || '/';
+          const isActive =
+            linkPath === '/'
+              ? path === '/'
+              : path === linkPath || path.startsWith(linkPath);
+          link.classList.toggle('active', isActive);
+        });
+      }
+
+      document.addEventListener('astro:page-load', () => {
+        updateActiveNav();
+        redirectLegacyHashIfNeeded();
+      });
+
+      document.addEventListener('click', (e) => {
+        const target = e.target as HTMLElement | null;
+        if (!target) return;
+        if (target.closest('[data-open-booking]')) {
+          document.getElementById('bookingModal')?.classList.add('open');
+        }
+      });
+    </script>
+  </body>
+</html>

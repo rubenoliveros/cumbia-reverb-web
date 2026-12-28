@@ -30,3 +30,6 @@ dist-ssr
 
 # Cloudflare wrangler local state
 .wrangler/
+
+# Astro generated types & cache
+.astro/

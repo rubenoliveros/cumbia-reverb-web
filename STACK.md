@@ -8,9 +8,9 @@ Documento de referencia con las tecnologías, servicios, controles de seguridad 
 
 | Capa | Tecnología | Detalle / Archivos clave |
 | :--- | :--- | :--- |
-| **Frontend** | Vanilla JavaScript (ES Modules) + HTML5 + Vanilla CSS modular | Sin React, Tailwind ni frameworks externos en navegador (`src/main.js`, `src/router.js`, `src/routes.js`, `src/css/`, `src/components/`, `src/pages/`, `src/data/`). Kit de prensa estático en `public/press/index.html`. |
-| **Tipografía** | Google Fonts (`Syne` y `Plus Jakarta Sans`) | Cargadas desde `fonts.googleapis.com` / `fonts.gstatic.com` en `index.html` y `public/press/index.html`. |
-| **Build & Dev** | **Vite `7.3.8`** (Rollup `4.63.3`, esbuild `0.28.2`, PostCSS `8.5.28`) | `package.json`, `vite.config.js` (`dev` en puerto `3000`, `dist/` sin sourcemaps en producción). |
+| **Frontend** | **Astro `7.5.3` (`output: 'static'`) + TypeScript + Vanilla CSS modular** | Pre-renderizado SSG por ruta hacia `dist/` con `<ClientRouter />` + `transition:persist` para el shell/reproductor (`src/layouts/BaseLayout.astro`, `src/pages/`, `src/components/`, `src/data/*.ts`, `src/css/*.css`). Sin React ni Tailwind. Kit de prensa estático en `public/press/index.html`. |
+| **Tipografía** | Google Fonts (`Syne` y `Plus Jakarta Sans`) | Cargadas desde `fonts.googleapis.com` / `fonts.gstatic.com` en `BaseLayout.astro` y `public/press/index.html`. |
+| **Build & Dev** | **Astro `7.5.3`** + `@astrojs/sitemap` + `typescript` | `package.json`, `astro.config.mjs`, `tsconfig.json` (`dev` en puerto `3000`, `dist/` con assets en `/assets/`, `trailingSlash: 'always'`). |
 | **Hosting & Edge CDN** | **Cloudflare Workers Static Assets** | `wrangler.jsonc` (`assets.directory: "./dist"`, `not_found_handling: "404-page"`), `public/_headers`, `public/_redirects`, `public/404.html`. |
 | **Backend / API** | **Cloudflare Worker** (`fetch` handler) | `worker/index.js` (`compatibility_date: "2026-12-10"`): endpoints `POST /api/subscribe` y `POST /api/booking` (`run_worker_first: ["/api/*"]`). |
 | **Base de Datos** | **Cloudflare D1** (SQLite serverless) | Tablas `subscribers` (`migrations/0001_subscribers.sql`) y `bookings` (`migrations/0002_bookings.sql`), separadas entre producción (`cumbia-reverb-subscribers`) y preview (`cumbia-reverb-subscribers-preview`). |
@@ -47,7 +47,7 @@ Documento de referencia con las tecnologías, servicios, controles de seguridad 
 > En Windows con PowerShell restringido, usa `npm.cmd` en lugar de `npm`.
 
 - `npm.cmd run dev` — Servidor local de desarrollo en `http://localhost:3000`.
-- `npm.cmd run check` — Auditoría determinista (paleta CSS, assets en `public/`, coherencia `_headers`, JSON-LD, SEO base, secretos/HTTP y `vite build`).
+- `npm.cmd run check` — Auditoría determinista (paleta CSS, assets en `public/`, coherencia `_headers`, no-PWA, secretos/HTTP, `astro build`, HTML SSG y `sitemap-index.xml`).
 - `npm.cmd run build` — Compilación de producción hacia `dist/`.
 - `npm.cmd audit` — Verificación de vulnerabilidades conocidas en dependencias npm.
 
@@ -56,6 +56,5 @@ Documento de referencia con las tecnologías, servicios, controles de seguridad 
 ## 4. Pendientes Técnicos (Backlog)
 
 1. **Auto-hospedar Google Fonts (`Syne` y `Plus Jakarta Sans` en `.woff2`):** servir las fuentes desde `public/fonts/` con `preload` y `font-display: swap` para mejorar LCP/CLS, privacidad y poder retirar `fonts.googleapis.com` y `fonts.gstatic.com` de la CSP.
-2. **Eliminar `style-src 'unsafe-inline'` de la CSP:** mover los estilos inline restantes (`LyricsModal.js`, `HomePage.js`, etc.) a clases en CSS modular para endurecer `style-src 'self'` en `public/_headers`.
-3. **Evaluar migración de Hash Routing (`#/...`) a History API (`/en-vivo`, `/discos/...`):** permite URLs limpias y metadatos Open Graph / SEO propios por página cuando se comparta cada enlace en WhatsApp o redes.
-4. **Internacionalización en 4 variantes (`es-CO`, `es-AR`, `es-VE`, `en`):** plan documentado para ejecutar una vez estabilizados diseño y contenidos.
+2. **Eliminar `style-src 'unsafe-inline'` de la CSP:** mover los estilos inline restantes (`LyricsModal.astro`, `TourSection.astro`, etc.) a clases en CSS modular para endurecer `style-src 'self'` en `public/_headers`.
+3. **Internacionalización en 4 variantes (`es-CO`, `es-AR`, `es-VE`, `en`):** plan documentado para ejecutar una vez estabilizados diseño y contenidos (aprovechando ahora i18n nativo de Astro).

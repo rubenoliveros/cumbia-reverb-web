@@ -1,0 +1,323 @@
+---
+// src/components/CommunityPopup.astro
+import { community } from '../data/siteConfig';
+---
+
+<div
+  class="modal-overlay"
+  id="communityModal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="communityModalTitle"
+  data-sitekey={community.turnstileSiteKey}
+  data-delay={community.popupDelayMs}
+  data-dismiss-days={community.dismissDays}
+  transition:persist="community-modal"
+>
+  <div class="modal-window community-modal-window">
+    <button class="modal-close-btn" id="closeCommunityModalBtn" type="button" aria-label="Cerrar">&times;</button>
+
+    <div class="community-header">
+      <span class="badge badge-cromo">INVITACIÓN · COMUNIDAD CUMBIA REVERB</span>
+      <h3 class="community-title" id="communityModalTitle">Te queremos cerca</h3>
+      <p class="community-subtitle">
+        Te queremos en nuestra comunidad —para avisarte primero de nuevos temas, toques y lo que se viene—, pero para eso necesitamos saber dónde contactarte. No te vas a arrepentir.
+      </p>
+    </div>
+
+    <form id="communityForm" autocomplete="on" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="communityEmail">Tu correo *</label>
+        <input
+          type="email"
+          id="communityEmail"
+          name="email"
+          class="form-control"
+          autocomplete="email"
+          inputmode="email"
+          placeholder="tu@correo.com"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="communityPhone">Teléfono / WhatsApp (opcional)</label>
+        <input
+          type="tel"
+          id="communityPhone"
+          name="tel"
+          class="form-control"
+          autocomplete="tel"
+          inputmode="tel"
+          placeholder="+57 300 000 0000"
+        />
+      </div>
+
+      <div class="community-turnstile-wrap">
+        <div id="communityTurnstile"></div>
+      </div>
+
+      <label class="community-consent" for="communityConsent">
+        <input type="checkbox" id="communityConsent" required />
+        <span>
+          Acepto el <a href="/privacidad/" id="communityPrivacyLink">Aviso de Privacidad</a> para recibir novedades de Cumbia Reverb.
+        </span>
+      </label>
+
+      <p class="community-feedback" id="communityFeedback" role="alert" aria-live="polite"></p>
+
+      <div class="community-actions">
+        <button type="submit" class="btn btn-primary" id="communitySubmitBtn">
+          <span>Me sumo a la comunidad</span>
+        </button>
+        <button type="button" class="community-dismiss-btn" id="communityDismissBtn">
+          Ahora no
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  import { loadTurnstileApi } from '../utils/turnstile';
+
+  const STORAGE_KEY = 'cr_community_state';
+  const SESSION_DISMISS_KEY = 'cr_community_dismissed';
+
+  const win = window as Window & { __crCommunityInit?: boolean };
+  const modal = document.getElementById('communityModal');
+  const form = document.getElementById('communityForm') as HTMLFormElement | null;
+
+  if (modal && form && !win.__crCommunityInit) {
+    win.__crCommunityInit = true;
+    const sitekey = modal.dataset.sitekey || '';
+    const popupDelayMs = Number(modal.dataset.delay || '1200');
+    const dismissDays = Number(modal.dataset.dismissDays || '14');
+
+    const closeBtn = document.getElementById('closeCommunityModalBtn');
+    const dismissBtn = document.getElementById('communityDismissBtn');
+    const privacyLink = document.getElementById('communityPrivacyLink');
+    const emailInput = document.getElementById('communityEmail') as HTMLInputElement | null;
+    const phoneInput = document.getElementById('communityPhone') as HTMLInputElement | null;
+    const consentInput = document.getElementById('communityConsent') as HTMLInputElement | null;
+    const feedbackEl = document.getElementById('communityFeedback');
+    const submitBtn = document.getElementById('communitySubmitBtn') as HTMLButtonElement | null;
+    const submitLabel = submitBtn?.querySelector('span');
+    const turnstileMount = document.getElementById('communityTurnstile');
+
+    let widgetId: string | undefined;
+    let currentToken = '';
+    let activeSource = 'popup';
+    let dismissedInSession = false;
+    let autoCancelled = false;
+    let autoTimer: ReturnType<typeof setTimeout> | null = null;
+    let toastTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const readStorageState = () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? (JSON.parse(raw) as { subscribed?: boolean; dismissedUntil?: number }) : {};
+      } catch {
+        return {};
+      }
+    };
+
+    const writeStorageState = (next: Record<string, unknown>) => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignorar en navegación privada estricta
+      }
+    };
+
+    const shouldAutoOpen = () => {
+      if (dismissedInSession) return false;
+      try {
+        if (sessionStorage.getItem(SESSION_DISMISS_KEY) === '1') return false;
+      } catch {
+        // Ignorar si sessionStorage no está disponible
+      }
+      if (window.location.pathname.startsWith('/privacidad')) return false;
+      const state = readStorageState();
+      if (state.subscribed) return false;
+      if (typeof state.dismissedUntil === 'number' && Date.now() < state.dismissedUntil) return false;
+      return true;
+    };
+
+    const setFeedback = (msg = '') => {
+      if (!feedbackEl) return;
+      feedbackEl.textContent = msg;
+      feedbackEl.classList.toggle('visible', Boolean(msg));
+    };
+
+    const showToast = (msg: string) => {
+      const toast = document.getElementById('globalToast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3600);
+    };
+
+    const cancelAutoTriggers = () => {
+      autoCancelled = true;
+      if (autoTimer) {
+        clearTimeout(autoTimer);
+        autoTimer = null;
+      }
+    };
+
+    const closeModal = ({ saveDismiss = true } = {}) => {
+      modal.classList.remove('open');
+      if (saveDismiss) {
+        dismissedInSession = true;
+        try {
+          sessionStorage.setItem(SESSION_DISMISS_KEY, '1');
+        } catch {
+          // Ignorar en navegación privada estricta
+        }
+        const current = readStorageState();
+        if (!current.subscribed) {
+          writeStorageState({
+            ...current,
+            dismissedUntil: Date.now() + dismissDays * 86_400_000
+          });
+        }
+      }
+    };
+
+    const ensureTurnstileWidget = async () => {
+      if (!turnstileMount || widgetId !== undefined) return;
+      try {
+        const turnstile = await loadTurnstileApi();
+        if (widgetId !== undefined) return;
+        widgetId = turnstile.render('#communityTurnstile', {
+          sitekey,
+          action: 'subscribe',
+          theme: 'dark',
+          callback: (token) => {
+            currentToken = token;
+            setFeedback('');
+          },
+          'expired-callback': () => {
+            currentToken = '';
+          },
+          'error-callback': () => {
+            currentToken = '';
+            setFeedback('No pudimos cargar la verificación anti-bots. Recarga e intenta de nuevo.');
+          }
+        });
+      } catch {
+        setFeedback('No pudimos cargar la verificación de seguridad. Intenta más tarde.');
+      }
+    };
+
+    const openModal = (source = 'popup') => {
+      cancelAutoTriggers();
+      activeSource = source;
+      setFeedback('');
+      modal.classList.add('open');
+      ensureTurnstileWidget();
+      setTimeout(() => emailInput?.focus(), 60);
+    };
+
+    const anotherModalIsOpen = () => {
+      const bookingOpen = document.getElementById('bookingModal')?.classList.contains('open');
+      const lyricsOpen = document.getElementById('lyricsModal')?.classList.contains('open');
+      const dropdownOpen = Boolean(document.querySelector('.nav-dropdown.open'));
+      return Boolean(bookingOpen || lyricsOpen || dropdownOpen || modal.classList.contains('open'));
+    };
+
+    if (shouldAutoOpen()) {
+      autoTimer = setTimeout(() => {
+        if (autoCancelled || !shouldAutoOpen() || anotherModalIsOpen()) return;
+        openModal('popup');
+      }, popupDelayMs);
+      document.addEventListener('astro:before-swap', cancelAutoTriggers, { once: true });
+    }
+
+    closeBtn?.addEventListener('click', () => closeModal({ saveDismiss: true }));
+    dismissBtn?.addEventListener('click', () => closeModal({ saveDismiss: true }));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal({ saveDismiss: true });
+    });
+    privacyLink?.addEventListener('click', () => closeModal({ saveDismiss: false }));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('open')) {
+        closeModal({ saveDismiss: true });
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const trigger = (e.target as HTMLElement | null)?.closest('[data-open-community]');
+      if (!trigger) return;
+      e.preventDefault();
+      openModal('footer');
+    });
+
+    form.addEventListener('input', () => setFeedback(''));
+    form.addEventListener('change', () => setFeedback(''));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setFeedback('');
+
+      if (emailInput && !emailInput.validity.valid) {
+        setFeedback(
+          emailInput.validity.valueMissing
+            ? 'Ingresa tu correo electrónico para poder escribirte.'
+            : 'Ingresa un correo electrónico válido (ej: tu@correo.com).'
+        );
+        emailInput.focus();
+        return;
+      }
+
+      if (consentInput && !consentInput.checked) {
+        setFeedback('Acepta el Aviso de Privacidad para continuar.');
+        consentInput.focus();
+        return;
+      }
+
+      if (!currentToken) {
+        setFeedback('Espera un momento a que se complete la verificación de seguridad.');
+        return;
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      if (submitLabel) submitLabel.textContent = 'Guardando...';
+
+      try {
+        const res = await fetch('/api/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: emailInput?.value ?? '',
+            phone: phoneInput?.value ?? '',
+            turnstileToken: currentToken,
+            source: activeSource
+          })
+        });
+        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (!res.ok || !data?.ok) {
+          setFeedback(data?.error || 'No pudimos guardar tus datos. Intenta de nuevo.');
+          return;
+        }
+
+        writeStorageState({ subscribed: true, updatedAt: Date.now() });
+        form.reset();
+        closeModal({ saveDismiss: false });
+        showToast('¡Listo! Ya haces parte de la comunidad de Cumbia Reverb.');
+      } catch {
+        setFeedback('Error de conexión. Intenta nuevamente en unos segundos.');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+        if (submitLabel) submitLabel.textContent = 'Me sumo a la comunidad';
+        currentToken = '';
+        if (widgetId !== undefined && window.turnstile) {
+          window.turnstile.reset(widgetId);
+        }
+      }
+    });
+  }
+</script>

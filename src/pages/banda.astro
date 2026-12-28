@@ -1,0 +1,52 @@
+---
+// src/pages/banda.astro
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MembersSection from '../components/MembersSection.astro';
+import { bandData, isPending } from '../data/bandData';
+import { latestAlbum, albumPath } from '../data/musicData';
+import { withFlags } from '../lib/flags';
+
+const bio = bandData.bio.full.filter((p) => !isPending(p));
+---
+
+<BaseLayout
+  title="Banda | Cumbia Reverb"
+  description="Quiénes somos y los cuatro músicos de Colombia, Argentina y Venezuela que integran Cumbia Reverb desde Medellín."
+>
+  <div class="page">
+    <section class="section band-intro">
+      <div class="ambient-glow ambient-magenta"></div>
+      <div class="container band-intro-grid">
+        <div class="band-intro-visual">
+          <img
+            src={bandData.images.heroBanner ?? bandData.images.logo}
+            alt={bandData.name}
+            width="900"
+            height="895"
+            fetchpriority="high"
+          />
+        </div>
+
+        <div class="band-intro-info">
+          <span class="section-tag">Quiénes somos</span>
+          <h1 class="band-intro-title">{bandData.name}</h1>
+          <p class="band-intro-tagline"><Fragment set:html={withFlags(bandData.tagline)} /></p>
+
+          {!isPending(bandData.bio.summary) && <p class="band-intro-lead">{bandData.bio.summary}</p>}
+          {bio.map((p) => <p class="band-intro-text">{p}</p>)}
+
+          <div class="album-hero-actions">
+            <a href={albumPath(latestAlbum)} class="btn btn-primary">
+              <span>Escucha {latestAlbum.title}</span>
+            </a>
+            <button class="btn btn-secondary" type="button" data-open-booking>
+              <span>Contáctanos</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <MembersSection />
+  </div>
+</BaseLayout>

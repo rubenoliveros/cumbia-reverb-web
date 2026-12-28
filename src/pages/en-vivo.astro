@@ -1,0 +1,16 @@
+---
+// src/pages/en-vivo.astro
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TourSection from '../components/TourSection.astro';
+import { buildEventsSchema } from '../lib/seo';
+---
+
+<BaseLayout
+  title="En Vivo | Cumbia Reverb"
+  description="Próximas fechas en vivo y archivo de presentaciones de Cumbia Reverb en Medellín, Antioquia y Colombia."
+  jsonLd={buildEventsSchema()}
+>
+  <div class="page">
+    <TourSection />
+  </div>
+</BaseLayout>

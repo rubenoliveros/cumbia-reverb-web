@@ -1,0 +1,120 @@
+---
+// src/pages/discos/[slug].astro
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TrackStrip from '../../components/TrackStrip.astro';
+import MusicSection from '../../components/MusicSection.astro';
+import NextShow from '../../components/NextShow.astro';
+import { bandData } from '../../data/bandData';
+import { albums, albumMeta, type Album } from '../../data/musicData';
+import { socialIcon } from '../../lib/socialIcons';
+import { buildAlbumSchema } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return albums.map((album) => ({
+    params: { slug: album.slug },
+    props: { album }
+  }));
+}
+
+export interface Props {
+  album: Album;
+}
+
+const { album } = Astro.props;
+const description = `${album.title} de ${bandData.name} (${albumMeta(album)}). Escucha el disco y consulta el tracklist oficial.`;
+const ogImage = album.cover.endsWith('.svg') ? '/images/og-image.jpg' : album.cover;
+---
+
+<BaseLayout
+  title={`${album.title} | ${bandData.name}`}
+  description={description}
+  ogType="music.album"
+  ogImage={ogImage}
+  ogImageAlt={`Portada de ${album.title}, disco de ${bandData.name}`}
+  preloadImage={album.cover}
+  jsonLd={buildAlbumSchema(album)}
+>
+  <div class="page">
+    <div class={album.palette ? 'album-palette' : undefined} data-palette={album.palette}>
+      <section class="album-hero">
+        <div class="album-hero-bg" style={`background-image: url('${album.cover}')`}></div>
+        <div class="container album-hero-grid">
+          <div class="album-hero-cover-wrap">
+            <img
+              src={album.cover}
+              alt={`Portada de ${album.title}, disco de ${bandData.name}`}
+              class="album-hero-cover"
+              width="640"
+              height="640"
+              fetchpriority="high"
+            />
+          </div>
+
+          <div class="album-hero-info">
+            <a href="/discos/" class="section-tag album-hero-back">← Discografía</a>
+            <h1 class="album-hero-title">{album.title}</h1>
+            <p class="album-hero-meta">
+              <span class="badge badge-cromo">{album.type}</span>
+              {album.upcoming ? (
+                <span class="disco-year">Próximamente</span>
+              ) : (
+                <>
+                  {album.year && <span class="disco-year">{album.year}</span>}
+                  <span>{album.tracks.length} temas</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{album.minutes} min</span>
+                </>
+              )}
+            </p>
+            {album.upcoming && (
+              <p class="album-hero-lead">
+                Estamos preparando un {album.type} nuevo. Título, fecha y temas muy pronto: síguenos para enterarte primero.
+              </p>
+            )}
+            <div class="album-hero-actions">
+              {album.upcoming ? (
+                <>
+                  <a href={bandData.social.spotify} target="_blank" rel="noopener noreferrer" class="btn btn-spotify">
+                    <span>Seguir en Spotify</span>
+                  </a>
+                  <a href={bandData.social.instagram} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                    <span>Instagram {bandData.social.instagramHandle}</span>
+                  </a>
+                </>
+              ) : (
+                <>
+                  {album.spotifyUrl && (
+                    <a href={album.spotifyUrl} target="_blank" rel="noopener noreferrer" class="btn btn-spotify">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M8 5v14l11-7z" />
+                      </svg>
+                      <span>Escuchar en Spotify</span>
+                    </a>
+                  )}
+                  {album.youtubeMusicUrl && (
+                    <a href={album.youtubeMusicUrl} target="_blank" rel="noopener noreferrer" class="btn btn-youtube-music">
+                      <Fragment set:html={socialIcon('youtube-music', 18)} />
+                      <span>YouTube Music</span>
+                    </a>
+                  )}
+                  <a href={bandData.social.spotify} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                    <span>Seguir a la banda</span>
+                  </a>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {!album.upcoming && (
+        <>
+          <TrackStrip album={album} />
+          <MusicSection album={album} />
+        </>
+      )}
+
+      <NextShow titleHtml={album.upcoming ? undefined : 'Escúchalo <span class="text-reverb">en vivo</span>'} />
+    </div>
+  </div>
+</BaseLayout>
