@@ -6,11 +6,13 @@ import {
   getPastShows,
   getShowTicketLink,
   getShowMapsUrl,
+  todayColombiaIso,
   type ShowItem
 } from '../data/tourData';
 import { isPending } from '../data/bandData';
 import { socialIcon } from '../lib/socialIcons';
 
+const currentYear = todayColombiaIso().slice(0, 4);
 const upcomingShows = getUpcomingShows();
 const pastShows = getPastShows();
 
@@ -187,13 +189,29 @@ const pastByYear = groupByYear(pastShows);
         </div>
 
         {pastByYear.map(([year, yearShows]) => (
-          <div class="tour-past-year-group" data-year={year}>
-            <div class="tour-past-year-bar">
+          <details class="tour-past-year-group" data-year={year} open={year === currentYear}>
+            <summary class="tour-past-year-bar">
               <span class="tour-past-year">{year}</span>
-              <span class="tour-past-year-count">
-                {yearShows.length} {yearShows.length === 1 ? 'toque' : 'toques'}
+              <span class="tour-past-year-meta">
+                <span class="tour-past-year-count">
+                  {yearShows.length} {yearShows.length === 1 ? 'toque' : 'toques'}
+                </span>
+                <svg
+                  class="tour-past-year-chevron"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
               </span>
-            </div>
+            </summary>
             <div class="tour-past-list">
               {yearShows.map((show) => {
                 const hasRecap = !isPending(show.recap);
@@ -298,7 +316,7 @@ const pastByYear = groupByYear(pastShows);
                 );
               })}
             </div>
-          </div>
+          </details>
         ))}
       </div>
     )}
@@ -347,15 +365,42 @@ const pastByYear = groupByYear(pastShows);
         const ticketBtn = card.querySelector('.tour-status-box a.btn');
         ticketBtn?.remove();
         const year = rawDate.slice(0, 4);
-        const yearGroup = document.querySelector<HTMLElement>(`.tour-past-year-group[data-year="${year}"] .tour-past-list`);
-        if (yearGroup) {
+        let yearDetails = document.querySelector<HTMLDetailsElement>(`.tour-past-year-group[data-year="${year}"]`);
+        if (!yearDetails) {
+          const pastBlock = document.getElementById('toques-pasados');
+          const pastHeader = pastBlock?.querySelector('.tour-past-header');
+          if (pastBlock && pastHeader) {
+            yearDetails = document.createElement('details');
+            yearDetails.className = 'tour-past-year-group';
+            yearDetails.dataset.year = year;
+            yearDetails.open = year === today.slice(0, 4);
+            yearDetails.innerHTML = `
+              <summary class="tour-past-year-bar">
+                <span class="tour-past-year">${year}</span>
+                <span class="tour-past-year-meta">
+                  <span class="tour-past-year-count">0 toques</span>
+                  <svg class="tour-past-year-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </span>
+              </summary>
+              <div class="tour-past-list"></div>
+            `;
+            pastHeader.insertAdjacentElement('afterend', yearDetails);
+          }
+        }
+        const yearList = yearDetails?.querySelector<HTMLElement>('.tour-past-list');
+        if (yearDetails && yearList) {
           card.classList.remove('tour-card');
           card.classList.add('past-show-card');
           if (card.classList.contains('tour-card-with-poster')) {
             card.classList.remove('tour-card-with-poster');
             card.classList.add('past-show-card-with-poster');
           }
-          yearGroup.prepend(card);
+          yearList.prepend(card);
+          const countEl = yearDetails.querySelector('.tour-past-year-count');
+          if (countEl) {
+            const n = yearList.children.length;
+            countEl.textContent = `${n} ${n === 1 ? 'toque' : 'toques'}`;
+          }
         }
       } else {
         remaining += 1;
@@ -366,6 +411,20 @@ const pastByYear = groupByYear(pastShows);
     if (empty) empty.hidden = remaining > 0;
   }
 
+  function syncPastYearAccordions(section: HTMLElement) {
+    const currentYear = todayColombiaIso().slice(0, 4);
+    const groups = Array.from(section.querySelectorAll<HTMLDetailsElement>('.tour-past-year-group[data-year]'));
+    for (const details of groups) {
+      details.open = details.dataset.year === currentYear;
+    }
+
+    if (window.location.hash.length > 1) {
+      const target = document.getElementById(window.location.hash.slice(1));
+      const parentGroup = target?.closest<HTMLDetailsElement>('.tour-past-year-group');
+      if (parentGroup) parentGroup.open = true;
+    }
+  }
+
   function initTourSection() {
     cleanupTour?.();
     cleanupTour = null;
@@ -374,6 +433,15 @@ const pastByYear = groupByYear(pastShows);
     if (!section) return;
 
     syncExpiredUpcoming();
+    syncPastYearAccordions(section);
+
+    section.querySelectorAll<HTMLDetailsElement>('.tour-past-year-group').forEach((details) => {
+      details.addEventListener('toggle', () => {
+        if (!details.open) {
+          details.querySelectorAll<HTMLVideoElement>('.tour-poster-video').forEach((v) => v.pause());
+        }
+      });
+    });
 
     const lightbox = document.getElementById('tourLightbox');
     const lightboxStage = document.getElementById('tourLightboxStage');
