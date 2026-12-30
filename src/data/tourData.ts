@@ -76,6 +76,30 @@ const pastShow = (fields: Partial<ShowItem> & Pick<ShowItem, 'id' | 'title' | 'd
 
 export const shows: ShowItem[] = [
   {
+    id: 'show-2027-01-09',
+    title: 'Prendiendo el 2027',
+    date: '09 ENE 2027',
+    rawDate: '2027-01-09',
+    time: '9:00 PM',
+    city: 'Caldas, Antioquia',
+    venue: 'Varsovia Bar',
+    address: 'Cra. 48 #48-2 A',
+    lineup: ['Cumbia Reverb'],
+    price: 'Aporte voluntario',
+    poster: '/images/tour/2027-01-09-prendiendo-el-2027.webp',
+    posterVideo: null,
+    mapsUrl: null,
+    status: 'Confirmado',
+    statusType: 'success',
+    ticketUrl: null,
+    ticketText: 'Más info',
+    whatsappPresale: false,
+    recap: null,
+    photos: [],
+    galleryUrl: null,
+    instagramUrl: null
+  },
+  {
     id: 'show-2026-12-12',
     title: 'La Última del Año',
     date: '12 DIC 2026',
