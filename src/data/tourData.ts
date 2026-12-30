@@ -6,6 +6,13 @@
 
 export const TICKETS_WHATSAPP = '573022317262';
 
+// Catálogo de fichas exactas de Google Maps (/maps/place/...) para venues recurrentes,
+// sin parámetros de telemetría (?entry=ttu&g_ep=...).
+export const VENUE_MAPS: Record<string, string> = {
+  'Varsovia Bar':
+    'https://www.google.com/maps/place/Varsovia+Bar/@6.0890238,-75.6371895,17z/data=!3m1!4b1!4m6!3m5!1s0x8e468688e872ae4f:0x6454a10cac61909!8m2!3d6.0890185!4d-75.6346146!16s%2Fg%2F11c2r0bz3q'
+};
+
 export interface ShowPhoto {
   src: string;
   alt?: string;
@@ -507,9 +514,25 @@ export function getShowTicketLink(show: ShowItem | null | undefined): TicketLink
   };
 }
 
+function cleanGoogleMapsUrl(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.pathname.includes('/maps/place/')) {
+      parsed.searchParams.delete('entry');
+      parsed.searchParams.delete('g_ep');
+    }
+    return parsed.toString();
+  } catch {
+    return rawUrl;
+  }
+}
+
 export function getShowMapsUrl(show: ShowItem | null | undefined): string | null {
   if (!show) return null;
-  if (show.mapsUrl) return show.mapsUrl;
+
+  const explicitUrl = show.mapsUrl || (show.venue ? VENUE_MAPS[show.venue] : null);
+  if (explicitUrl) return cleanGoogleMapsUrl(explicitUrl);
+
   if (!show.address && !show.venue) return null;
 
   const query = [show.venue, show.address, show.city]
