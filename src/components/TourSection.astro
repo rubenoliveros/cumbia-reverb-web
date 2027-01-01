@@ -47,8 +47,7 @@ const pastByYear = groupByYear(pastShows);
     <div class="section-header">
       <span class="section-tag">EN TARIMA</span>
       <h1 class="section-title">
-        <span>Conciertos &amp;</span>
-        <span class="text-gradient-fuego">Toques</span>
+        <span>Conciertos &amp;</span>{' '}<span class="text-gradient-fuego">Toques</span>
       </h1>
       <p class="section-subtitle">
         {tourData.description}
@@ -495,6 +494,7 @@ const pastByYear = groupByYear(pastShows);
           video.poster = src;
           video.controls = true;
           video.muted = true;
+          video.setAttribute('muted', '');
           video.loop = true;
           video.playsInline = true;
           video.autoplay = !reducedMotion;

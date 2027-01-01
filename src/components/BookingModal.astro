@@ -190,6 +190,8 @@ import { community } from '../data/siteConfig';
 
     const observer = new MutationObserver(() => {
       if (modal.classList.contains('open')) {
+        const modalWin = modal.querySelector<HTMLElement>('.modal-window');
+        if (modalWin) modalWin.scrollTop = 0;
         setFeedback('');
         ensureBookingTurnstile();
       }

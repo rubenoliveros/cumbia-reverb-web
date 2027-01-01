@@ -1572,9 +1572,13 @@
 }
 
 .modal-close-btn {
-  position: absolute;
-  top: 20px;
-  right: 20px;
+  position: sticky;
+  top: 0;
+  margin-left: auto;
+  margin-right: -16px;
+  margin-top: -16px;
+  margin-bottom: -20px;
+  z-index: 5;
   width: 36px;
   height: 36px;
   border-radius: 50%;
